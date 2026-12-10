@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#03050a">
+<title>Nova Pods — Shop</title>
+<meta name="description" content="Nova Pods — Innovation, quality and commitment. Order online and checkout on WhatsApp.">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --bg:#03050a; --bg2:#070b14; --card:#0b111d; --card2:#111a2b; --line:#1b2740; --tx:#eef2f8; --mut:#8e9ab2;
+  --blue:#2f8cff; --blue2:#62b0ff; --glow:0 0 18px #2f8cff88, 0 0 2px #9fd0ff;
+  --metal:linear-gradient(180deg,#ffffff 0%,#d9dee6 35%,#9aa3b1 55%,#e9edf2 75%,#8b94a3 100%);
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;padding-bottom:110px;
+  background-image:radial-gradient(900px 400px at 50% -120px,#0e2a5a55,transparent 70%),radial-gradient(600px 300px at 100% 40%,#0b1e4033,transparent 70%)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue2)}
+.hide{display:none!important}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+.metal{background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brandfont{font-family:Michroma,Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+
+/* header */
+.warnbar{background:#fff;color:#000;font-weight:800;text-align:center;font-size:13px;padding:9px 12px;letter-spacing:.01em;border-bottom:2px solid #000}
+header{position:sticky;top:0;z-index:10;background:#03050acc;backdrop-filter:blur(14px);border-bottom:1px solid #0f1a2e}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+header img{height:38px;display:block}
+.cartbtn{position:relative;background:var(--card);border:1px solid var(--line);border-radius:999px;height:42px;padding:0 16px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}
+.cartbtn:hover{border-color:var(--blue)}
+.cartbtn .n{background:var(--blue);color:#fff;border-radius:999px;font-size:12px;font-weight:800;min-width:20px;height:20px;display:grid;place-items:center;padding:0 6px;box-shadow:var(--glow)}
+
+.hero{text-align:center;padding:34px 0 10px}
+.hero img{width:min(560px,92%);display:block;margin:0 auto;filter:drop-shadow(0 10px 40px #2f8cff33)}
+.hero p{color:var(--mut);margin-top:6px;font-size:14px}
+.notice{margin:14px auto 0;max-width:640px;background:linear-gradient(90deg,#0d1f3d,#0b1426);border:1px solid #1d3a6b;border-radius:12px;padding:10px 14px;font-size:14px}
+.closed{background:#2a0f14;border-color:#5b1d27}
+
+.tools{display:flex;gap:10px;align-items:center;margin:22px 0 8px;flex-wrap:wrap}
+.search{flex:1;min-width:200px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:none}
+.search:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2f8cff22}
+.chips{position:sticky;top:64px;z-index:9;background:linear-gradient(var(--bg) 70%,transparent);display:flex;gap:8px;overflow-x:auto;padding:10px 0 14px;scrollbar-width:none}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px;white-space:nowrap;cursor:pointer;font-weight:600;color:var(--mut)}
+.chip.on{color:#fff;border-color:var(--blue);background:#0f2547;box-shadow:inset 0 0 12px #2f8cff44}
+
+h2.cat{font-size:15px;margin:22px 0 12px;display:flex;align-items:center;gap:12px}
+h2.cat:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#2f8cff88,transparent)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:.2s}
+.card:hover{border-color:#2f8cff99;box-shadow:0 8px 30px #2f8cff22;transform:translateY(-2px)}
+.ph{aspect-ratio:1/1;background:radial-gradient(circle at 50% 40%,#13254a,#070b14 70%);display:grid;place-items:center;position:relative;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph .ico{width:38%;opacity:.35}
+.badge{position:absolute;top:10px;left:10px;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;letter-spacing:.02em}
+.b-out{background:#3a1018;color:#ff8a9b}.b-pre{background:#3a2a08;color:#ffcf66}.b-few{background:#0f2547;color:var(--blue2)}
+.card .info{padding:12px 13px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.card .nm{font-weight:700;font-size:15px;line-height:1.25}
+.card .ds{font-size:12px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .pr{margin-top:auto;padding-top:6px;font-weight:800;font-size:17px;color:#fff}
+.card .opts{font-size:11px;color:var(--blue2)}
+
+.empty{color:var(--mut);text-align:center;padding:60px 10px}
+
+/* bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#03050aee;backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.bar button{width:100%;max-width:680px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,#1f6fe0,#2f8cff);color:#fff;border:0;border-radius:14px;padding:15px 18px;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 6px 24px #2f8cff55}
+
+/* modal */
+.modal{position:fixed;inset:0;background:#000c;display:flex;align-items:flex-end;justify-content:center;z-index:30}
+.sheet{background:var(--bg2);border:1px solid var(--line);width:100%;max-width:640px;border-radius:22px 22px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));max-height:94vh;overflow:auto}
+@media(min-width:760px){.modal{align-items:center}.sheet{border-radius:22px}}
+.sheet h3{font-size:21px;margin-bottom:6px}
+.x{float:right;background:var(--card);border:1px solid var(--line);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:18px;line-height:1}
+.pimg{width:100%;aspect-ratio:1/1;max-height:380px;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#13254a,#070b14 70%);display:grid;place-items:center;margin:8px 0 14px}
+.pimg img{width:100%;height:100%;object-fit:contain}
+.price{font-size:24px;font-weight:800;margin:4px 0 10px}
+.desc{color:#c2cbdb;font-size:14px;line-height:1.5;white-space:pre-line}
+label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px;font-weight:600}
+.vars{display:flex;flex-wrap:wrap;gap:8px}
+.vbtn{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:600;font-size:14px}
+.vbtn.on{border-color:var(--blue);background:#0f2547;box-shadow:inset 0 0 12px #2f8cff44;color:#fff}
+.vbtn[disabled]{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.qty{display:flex;align-items:center;gap:10px}
+.qty button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:20px;cursor:pointer}
+.qty span{min-width:26px;text-align:center;font-weight:800;font-size:17px}
+.primary{width:100%;margin-top:18px;background:linear-gradient(90deg,#1f6fe0,#2f8cff);color:#fff;border:0;border-radius:14px;padding:15px;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 6px 24px #2f8cff44}
+.primary[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.wa{background:linear-gradient(90deg,#1aa84f,#25d366);box-shadow:0 6px 24px #25d36644}
+.ln{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.ln img,.ln .th{width:54px;height:54px;border-radius:10px;object-fit:cover;background:var(--card2);flex:none}
+.ln .t{flex:1;min-width:0}.ln .t b{display:block;font-size:14px}.ln .t small{color:var(--mut);font-size:12px}
+.ln .q{display:flex;align-items:center;gap:6px}
+.ln .q button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.tot{display:flex;justify-content:space-between;font-size:18px;font-weight:800;padding:14px 0 4px}
+.mini{font-size:12px;color:var(--mut)}
+input,select,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2f8cff22}
+textarea{resize:vertical;min-height:64px}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.err{color:#ff8a9b;font-size:13px;margin-top:10px;min-height:16px}
+.sec{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue2);margin:20px 0 0;font-weight:700}
+
+/* age gate */
+.gate{position:fixed;inset:0;z-index:50;background:radial-gradient(800px 500px at 50% 30%,#0b1e40,#020308 70%);display:grid;place-items:center;padding:24px;text-align:center}
+.gate img{width:min(420px,88%);margin-bottom:18px}
+.gate h1{font-size:20px;margin-bottom:8px}
+.gate p{color:var(--mut);max-width:420px;margin:0 auto 18px;font-size:14px;line-height:1.5}
+.gate .row{max-width:360px;margin:0 auto}
+.gate button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.gate .yes{background:linear-gradient(90deg,#1f6fe0,#2f8cff);border:0;color:#fff}
+footer{color:var(--mut);font-size:12px;text-align:center;padding:40px 18px 20px;line-height:1.6}
+footer b{color:#c8d0dd}
+.toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:#0f2547;border:1px solid var(--blue);padding:10px 16px;border-radius:12px;z-index:60;font-size:14px;font-weight:600;box-shadow:var(--glow)}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div>
+    <img src="logo.jpg" alt="Nova Pods">
+    <h1>Are you <span id="gAge">21</span> or older?</h1>
+    <p>This site sells age-restricted products. You must be of legal age to enter. ID is verified on delivery.</p>
+    <div class="row"><button class="yes" onclick="gateOk()">Yes, I am <span class="gAge2">21</span>+</button><button onclick="gateNo()">No</button></div>
+    <p class="mini" id="gMsg" style="margin-top:14px"></p>
+  </div>
+</div>
+
+<div class="warnbar">WARNING: This product contains nicotine. Nicotine is an addictive chemical.</div>
+<header><div class="wrap">
+  <img src="logo-header.jpg" alt="Nova Pods">
+  <button class="cartbtn" onclick="abrirCarrinho()">🛒 Cart <span class="n" id="cN">0</span></button>
+</div></header>
+
+<div class="wrap">
+  <section class="hero">
+    <img src="logo.jpg" alt="Nova Pods — Innovation · Quality · Commitment">
+    <div class="notice hide" id="aviso"></div>
+  </section>
+  <div class="tools"><input class="search" id="busca" placeholder="Search products…" oninput="render()"></div>
+  <div class="chips" id="chips"></div>
+  <main id="lista"><div class="empty">Loading products…</div></main>
+</div>
+
+<footer>
+  <b>Nova Pods</b> · Innovation · Quality · Commitment<br>
+  Sales restricted to adults <span class="gAge2">21</span>+. Valid ID and adult signature may be required on delivery.<br>
+  Orders are confirmed and paid via WhatsApp.
+</footer>
+
+<div class="bar hide" id="bar"><button onclick="abrirCarrinho()"><span id="barQ">View cart</span><span id="barT"></span></button></div>
+<div class="modal hide" id="modal" onclick="if(event.target===this)fecha()"><div class="sheet" id="sheet"></div></div>
+
+<script>
+const C = window.APP_CONFIG || {};
+const sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+const usd = v => (Number(v)||0).toLocaleString("en-US",{style:"currency",currency:"USD"});
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS = { get(k,d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
+const STATES = ["AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"];
+let cfg = { nome_loja:"Nova Pods", aberto:true, idade_minima:21 }, prods=[], vars=[], cart=LS.get("np_cart",{}), catSel="all";
+let gateMem = false;
+
+function toast(m){ const t=document.createElement("div"); t.className="toast"; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),2000); }
+function gateOk(){ gateMem=true; LS.set("np_age",Date.now()); $("gate").classList.add("hide"); }
+function gateNo(){ $("gMsg").textContent="Sorry, you must be of legal age to visit this site."; }
+(function(){ const t=LS.get("np_age",0); if(t && Date.now()-t < 30*864e5) $("gate").classList.add("hide"); })();
+
+async function init(){
+  const [c,p,v] = await Promise.all([
+    sb.from("config").select("*").eq("id",1).maybeSingle(),
+    sb.from("catalogo").select("*").order("ordem").order("nome"),
+    sb.from("catalogo_variantes").select("*").order("ordem").order("nome")
+  ]);
+  if(c.data) cfg=c.data;
+  document.querySelectorAll("#gAge,.gAge2").forEach(e=>e.textContent=cfg.idade_minima||21);
+  if(p.error){ $("lista").innerHTML=`<div class="empty">The store is temporarily unavailable. Please try again soon.</div>`; return; }
+  prods=p.data; vars=v.data||[];
+  const av=$("aviso");
+  if(!cfg.aberto){ av.textContent="We're currently not taking orders. You can still browse — orders will be answered as soon as we're back."; av.classList.remove("hide"); av.classList.add("closed"); }
+  else if(cfg.aviso){ av.textContent=cfg.aviso; av.classList.remove("hide"); }
+  // remove do carrinho o que não existe mais
+  Object.keys(cart).forEach(k=>{ if(!vars.find(x=>x.id===k)) delete cart[k]; }); salvaCart();
+  render();
+}
+const varsDe = id => vars.filter(v=>v.produto_id===id);
+const temOpcoes = id => varsDe(id).some(v=>v.nome);
+const disponivel = id => varsDe(id).some(v=>v.disponivel);
+function cats(){ return [...new Set(prods.map(p=>p.categoria||"Other"))]; }
+
+function render(){
+  const q=($("busca").value||"").toLowerCase().trim();
+  const cs=cats();
+  $("chips").innerHTML=[`<button class="chip ${catSel==="all"?"on":""}" onclick="setCat('all')">All</button>`,
+    ...cs.map(c=>`<button class="chip ${catSel===c?"on":""}" onclick="setCat('${esc(c).replace(/'/g,"\\'")}')">${esc(c)}</button>`)].join("");
+  let list=prods.filter(p=>!q || (p.nome+" "+(p.descricao||"")+" "+(p.categoria||"")).toLowerCase().includes(q));
+  if(catSel!=="all") list=list.filter(p=>(p.categoria||"Other")===catSel);
+  if(!list.length){ $("lista").innerHTML=`<div class="empty">${prods.length?"No products found.":"New products coming soon."}</div>`; atualizaBar(); return; }
+  const grupos=[...new Set(list.map(p=>p.categoria||"Other"))];
+  $("lista").innerHTML = grupos.map(g=>`<h2 class="cat brandfont"><span class="metal">${esc(g)}</span></h2><div class="grid">`+
+    list.filter(p=>(p.categoria||"Other")===g).map(cardHTML).join("")+`</div>`).join("");
+  atualizaBar();
+}
+function setCat(c){ catSel=c; render(); window.scrollTo({top:$("busca").getBoundingClientRect().top+scrollY-80,behavior:"smooth"}); }
+function cardHTML(p){
+  const vs=varsDe(p.id), disp=vs.some(v=>v.disponivel), poucas=vs.some(v=>v.ultimas), opc=vs.filter(v=>v.nome).length;
+  const emEstoque = vs.some(v=>v.em_estoque);
+  const badge = !disp ? `<span class="badge b-out">Sold out</span>` : !emEstoque ? `<span class="badge b-pre">Pre-order</span>` : poucas ? `<span class="badge b-few">Last units</span>` : "";
+  return `<div class="card" onclick="abrirProduto('${p.id}')">
+    <div class="ph">${p.foto_url?`<img src="${esc(p.foto_url)}" alt="${esc(p.nome)}" loading="lazy" onerror="this.remove()">`:`<img class="ico" src="icon.png" alt="">`}${badge}</div>
+    <div class="info"><div class="nm">${esc(p.nome)}</div>${p.descricao?`<div class="ds">${esc(p.descricao)}</div>`:""}
+      ${opc>1?`<div class="opts">${opc} ${esc((p.rotulo_opcao||"option").toLowerCase())}s</div>`:""}
+      <div class="pr">${usd(p.preco_venda)}</div></div></div>`;
+}
+
+/* ---------- produto ---------- */
+let sel={id:null, varId:null, qtd:1};
+function abrirProduto(id){
+  const p=prods.find(x=>x.id===id); const vs=varsDe(id);
+  if(sel.id!==id){ const primeira=vs.find(v=>v.disponivel)||vs[0]; sel={id, varId:primeira?.id||null, qtd:1}; }
+  const v=vs.find(x=>x.id===sel.varId), opc=vs.some(x=>x.nome);
+  const ok = !!(v && v.disponivel);
+  $("sheet").innerHTML=`<button class="x" onclick="fecha()">×</button>
+    <h3>${esc(p.nome)}</h3><div class="mini">${esc(p.categoria||"")}</div>
+    <div class="pimg">${p.foto_url?`<img src="${esc(p.foto_url)}" alt="">`:`<img src="icon.png" style="width:40%;opacity:.4" alt="">`}</div>
+    <div class="price">${usd(p.preco_venda)}</div>
+    ${p.descricao?`<div class="desc">${esc(p.descricao)}</div>`:""}
+    ${opc?`<label>${esc(p.rotulo_opcao||"Option")}</label><div class="vars">${vs.map(x=>`<button class="vbtn ${x.id===sel.varId?"on":""}" ${x.disponivel?"":"disabled"} onclick="sel.varId='${x.id}';abrirProduto('${id}')">${esc(x.nome)}${x.ultimas?" · last units":""}</button>`).join("")}</div>`:""}
+    ${v && v.disponivel && !v.em_estoque ? `<p class="mini" style="margin-top:10px">Available on pre-order — delivery time confirmed on WhatsApp.</p>`:""}
+    <label>Quantity</label>
+    <div class="qty"><button onclick="sel.qtd=Math.max(1,sel.qtd-1);abrirProduto('${id}')">−</button><span>${sel.qtd}</span><button onclick="sel.qtd=Math.min(20,sel.qtd+1);abrirProduto('${id}')">+</button></div>
+    <button class="primary" ${ok?"":"disabled"} onclick="addCart()">${v&&!v.disponivel?"Sold out":"Add to cart · "+usd(p.preco_venda*sel.qtd)}</button>`;
+  $("modal").classList.remove("hide");
+}
+function addCart(){
+  if(!sel.varId) return;
+  cart[sel.varId]=(cart[sel.varId]||0)+sel.qtd; salvaCart(); fecha(); toast("Added to cart ✔"); sel={id:null}; atualizaBar();
+}
+function salvaCart(){ LS.set("np_cart",cart); }
+function linhas(){ return Object.entries(cart).map(([vid,q])=>{ const v=vars.find(x=>x.id===vid); if(!v) return null; const p=prods.find(x=>x.id===v.produto_id); if(!p) return null;
+  return { vid, id:p.id, variante_id:vid, nome:p.nome+(v.nome?` (${v.nome})`:""), opcao:v.nome||null, qtd:q, preco:Number(p.preco_venda), foto:p.foto_url, disponivel:v.disponivel }; }).filter(Boolean); }
+const subtotal = () => linhas().reduce((s,l)=>s+l.qtd*l.preco,0);
+function atualizaBar(){
+  const n=Object.values(cart).reduce((a,b)=>a+b,0);
+  $("cN").textContent=n; $("bar").classList.toggle("hide",!n);
+  $("barQ").textContent=`View cart (${n} item${n>1?"s":""})`; $("barT").textContent=usd(subtotal());
+}
+function mudaQ(vid,d){ cart[vid]=Math.max(0,(cart[vid]||0)+d); if(!cart[vid]) delete cart[vid]; salvaCart(); atualizaBar(); abrirCarrinho(); }
+
+/* ---------- carrinho / checkout ---------- */
+function abrirCarrinho(){
+  const ls=linhas();
+  if(!ls.length){ $("sheet").innerHTML=`<button class="x" onclick="fecha()">×</button><h3>Your cart</h3><div class="empty">Your cart is empty.</div>`; $("modal").classList.remove("hide"); return; }
+  const indisp = ls.filter(l=>!l.disponivel);
+  $("sheet").innerHTML=`<button class="x" onclick="fecha()">×</button><h3>Your cart</h3>
+    ${ls.map(l=>`<div class="ln">${l.foto?`<img src="${esc(l.foto)}" alt="">`:`<div class="th"></div>`}
+      <div class="t"><b>${esc(l.nome)}</b><small>${usd(l.preco)} each${l.disponivel?"":" · <span style='color:#ff8a9b'>sold out</span>"}</small></div>
+      <div class="q"><button onclick="mudaQ('${l.vid}',-1)">−</button><b>${l.qtd}</b><button onclick="mudaQ('${l.vid}',1)">+</button></div></div>`).join("")}
+    <div class="tot"><span>Subtotal</span><span>${usd(subtotal())}</span></div>
+    <p class="mini">${esc(cfg.frete_info||"Shipping cost will be confirmed on WhatsApp.")}</p>
+    ${indisp.length?`<p class="err">Remove sold-out items to continue.</p>`:""}
+    <button class="primary" ${indisp.length?"disabled":""} onclick="abrirCheckout()">Checkout</button>`;
+  $("modal").classList.remove("hide");
+}
+function abrirCheckout(){
+  const s=LS.get("np_cli",{}), pags=(cfg.pagamentos||"").split(",").map(x=>x.trim()).filter(Boolean);
+  const bloq=(cfg.estados_bloqueados||"").toUpperCase().split(/[\s,]+/).filter(Boolean);
+  $("sheet").innerHTML=`<button class="x" onclick="fecha()">×</button><h3>Checkout</h3>
+    <p class="mini">Fill in your details. Your order will be sent to our WhatsApp, where we confirm shipping and payment.</p>
+    <div class="sec">Contact</div>
+    <label>Full name</label><input id="fNome" autocomplete="name" maxlength="100" value="${esc(s.nome||"")}">
+    <div class="row"><div><label>Phone (WhatsApp)</label><input id="fTel" type="tel" autocomplete="tel" maxlength="30" value="${esc(s.tel||"")}" placeholder="(555) 123-4567"></div>
+      <div><label>Email</label><input id="fEmail" type="email" autocomplete="email" maxlength="120" value="${esc(s.email||"")}"></div></div>
+    <label>Date of birth</label><input id="fNasc" type="date" value="${esc(s.nasc||"")}" max="${new Date().toISOString().slice(0,10)}">
+    <div class="sec">Shipping address</div>
+    <label>Street address</label><input id="fE1" autocomplete="address-line1" maxlength="200" value="${esc(s.e1||"")}">
+    <label>Apt, suite, unit (optional)</label><input id="fE2" autocomplete="address-line2" maxlength="200" value="${esc(s.e2||"")}">
+    <div class="row"><div style="flex:2"><label>City</label><input id="fCid" autocomplete="address-level2" maxlength="80" value="${esc(s.cid||"")}"></div>
+      <div><label>State</label><select id="fUF" autocomplete="address-level1"><option value="">—</option>${STATES.map(u=>`<option ${s.uf===u?"selected":""} ${bloq.includes(u)?"disabled":""}>${u}${bloq.includes(u)?" (n/a)":""}</option>`).join("")}</select></div>
+      <div><label>ZIP</label><input id="fZip" inputmode="numeric" autocomplete="postal-code" maxlength="10" value="${esc(s.zip||"")}"></div></div>
+    ${bloq.length?`<p class="mini" style="margin-top:6px">We currently don't ship to: ${esc(bloq.join(", "))}.</p>`:""}
+    <div class="sec">Payment</div>
+    ${pags.length?`<label>Preferred payment method</label><select id="fPag">${pags.map(x=>`<option>${esc(x)}</option>`).join("")}</select>`:`<p class="mini" style="margin-top:8px">Payment will be arranged on WhatsApp.</p>`}
+    <label>Order notes (optional)</label><textarea id="fObs" maxlength="500"></textarea>
+    <div class="tot"><span>Subtotal</span><span>${usd(subtotal())}</span></div>
+    <p class="mini">${esc(cfg.frete_info||"")}</p>
+    <label style="display:flex;gap:10px;align-items:flex-start;color:var(--tx);font-weight:500"><input type="checkbox" id="fOk" style="width:auto;margin-top:3px">
+      I confirm I am ${cfg.idade_minima||21} or older and understand that a valid ID and adult signature may be required on delivery.</label>
+    <button class="primary wa" onclick="enviar()">Send order on WhatsApp</button>
+    <div class="err" id="fErr"></div>`;
+  $("modal").classList.remove("hide");
+}
+function idade(d){ const n=new Date(d+"T12:00:00"), h=new Date(); let a=h.getFullYear()-n.getFullYear(); const m=h.getMonth()-n.getMonth(); if(m<0||(m===0&&h.getDate()<n.getDate())) a--; return a; }
+async function enviar(){
+  const g=id=>($(id)?.value||"").trim(), err=m=>{ $("fErr").textContent=m; };
+  const f={ nome:g("fNome"), tel:g("fTel"), email:g("fEmail"), nasc:g("fNasc"), e1:g("fE1"), e2:g("fE2"), cid:g("fCid"), uf:g("fUF"), zip:g("fZip"), pag:$("fPag")?g("fPag"):"", obs:g("fObs") };
+  const min=cfg.idade_minima||21, bloq=(cfg.estados_bloqueados||"").toUpperCase().split(/[\s,]+/).filter(Boolean);
+  if(!f.nome) return err("Please enter your full name.");
+  if(f.tel.replace(/\D/g,"").length<10) return err("Please enter a valid phone number.");
+  if(f.email && !/^\S+@\S+\.\S+$/.test(f.email)) return err("Please enter a valid email.");
+  if(!f.nasc) return err("Please enter your date of birth.");
+  if(idade(f.nasc) < min) return err(`You must be ${min} or older to order.`);
+  if(!f.e1 || !f.cid || !f.uf) return err("Please complete your shipping address.");
+  if(!/^\d{5}(-\d{4})?$/.test(f.zip)) return err("Please enter a valid ZIP code.");
+  if(bloq.includes(f.uf)) return err("Sorry, we don't ship to this state.");
+  if(!$("fOk").checked) return err("Please confirm the age statement.");
+  if(!cfg.whatsapp) return err("Store WhatsApp is not configured yet.");
+  LS.set("np_cli",{nome:f.nome,tel:f.tel,email:f.email,nasc:f.nasc,e1:f.e1,e2:f.e2,cid:f.cid,uf:f.uf,zip:f.zip});
+
+  const ls=linhas(), total=subtotal(), codigo=Math.random().toString(36).slice(2,7).toUpperCase();
+  const msg=[`*New order #${codigo} — ${cfg.nome_loja||"Nova Pods"}*`, "",
+    ...ls.map(l=>`${l.qtd}x ${l.nome} — ${usd(l.qtd*l.preco)}`), "",
+    `*Subtotal: ${usd(total)}* (shipping to be confirmed)`, "",
+    `👤 ${f.nome}`, `📞 ${f.tel}`, ...(f.email?[`✉️ ${f.email}`]:[]),
+    `📦 ${f.e1}${f.e2?", "+f.e2:""}, ${f.cid}, ${f.uf} ${f.zip}`,
+    ...(f.pag?[`💳 ${f.pag}`]:[]), ...(f.obs?[`📝 ${f.obs}`]:[]), "", `Age confirmed ${min}+ (DOB on file).`].join("\n");
+  const url=`https://wa.me/${String(cfg.whatsapp).replace(/\D/g,"")}?text=${encodeURIComponent(msg)}`;
+  const w=window.open(url,"_blank");
+  sb.from("pedidos").insert({ codigo, tipo:"online", cliente:f.nome, telefone:f.tel, email:f.email||null, nascimento:f.nasc,
+    endereco1:f.e1, endereco2:f.e2||null, cidade:f.cid, estado:f.uf, cep:f.zip, pagamento:f.pag||null, obs:f.obs||null,
+    itens:ls.map(l=>({id:l.id, variante_id:l.variante_id, nome:l.nome, opcao:l.opcao, qtd:l.qtd, preco:l.preco})), total }).then(({error})=>{ if(error) console.warn(error); });
+  if(!w) location.href=url;
+  cart={}; salvaCart(); atualizaBar();
+  $("sheet").innerHTML=`<button class="x" onclick="fecha()">×</button><h3>Order #${codigo} sent ✔</h3>
+    <p class="desc" style="margin-top:8px">Please send the message that opened on WhatsApp. We'll reply to confirm shipping and payment.</p>
+    <a class="primary wa" style="display:block;text-align:center;text-decoration:none;margin-top:18px" href="${url}" target="_blank" rel="noopener">Open WhatsApp again</a>`;
+}
+function fecha(){ $("modal").classList.add("hide"); }
+init();
+</script>
+</body>
+</html>
