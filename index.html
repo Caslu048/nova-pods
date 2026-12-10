@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#03050a">
-<title>Nova Pods — Shop</title>
-<meta name="description" content="Nova Pods — Innovation, quality and commitment. Order online and checkout on WhatsApp.">
+<title>Nova Pods — Loja</title>
+<meta name="description" content="Nova Pods — Inovação, qualidade e comprometimento. Faça seu pedido online e finalize pelo WhatsApp.">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -126,46 +126,36 @@ footer b{color:#c8d0dd}
 </head>
 <body>
 
-<div class="gate" id="gate">
-  <div>
-    <img src="logo.jpg" alt="Nova Pods">
-    <h1>Are you <span id="gAge">21</span> or older?</h1>
-    <p>This site sells age-restricted products. You must be of legal age to enter. ID is verified on delivery.</p>
-    <div class="row"><button class="yes" onclick="gateOk()">Yes, I am <span class="gAge2">21</span>+</button><button onclick="gateNo()">No</button></div>
-    <p class="mini" id="gMsg" style="margin-top:14px"></p>
-  </div>
-</div>
-
-<div class="warnbar">WARNING: This product contains nicotine. Nicotine is an addictive chemical.</div>
+<div class="warnbar">WARNING: This product contains nicotine. Nicotine is an addictive chemical.<br><span style="font-weight:600">Este produto contém nicotina, uma substância que causa dependência.</span></div>
 <header><div class="wrap">
   <img src="logo-header.jpg" alt="Nova Pods">
-  <button class="cartbtn" onclick="abrirCarrinho()">🛒 Cart <span class="n" id="cN">0</span></button>
+  <button class="cartbtn" onclick="abrirCarrinho()">🛒 Carrinho <span class="n" id="cN">0</span></button>
 </div></header>
 
 <div class="wrap">
   <section class="hero">
-    <img src="logo.jpg" alt="Nova Pods — Innovation · Quality · Commitment">
+    <img src="logo.jpg" alt="Nova Pods — Inovação · Qualidade · Comprometimento">
     <div class="notice hide" id="aviso"></div>
   </section>
-  <div class="tools"><input class="search" id="busca" placeholder="Search products…" oninput="render()"></div>
+  <div class="tools"><input class="search" id="busca" placeholder="Buscar produtos…" oninput="render()"></div>
   <div class="chips" id="chips"></div>
-  <main id="lista"><div class="empty">Loading products…</div></main>
+  <main id="lista"><div class="empty">Carregando produtos…</div></main>
 </div>
 
 <footer>
-  <b>Nova Pods</b> · Innovation · Quality · Commitment<br>
-  Sales restricted to adults <span class="gAge2">21</span>+. Valid ID and adult signature may be required on delivery.<br>
-  Orders are confirmed and paid via WhatsApp.
+  <b>Nova Pods</b> · Inovação · Qualidade · Comprometimento<br>
+  Venda proibida para menores de <span class="gAge2">21</span> anos. Pode ser exigido documento e assinatura de adulto na entrega.<br>
+  Pedidos confirmados e pagos pelo WhatsApp.
 </footer>
 
-<div class="bar hide" id="bar"><button onclick="abrirCarrinho()"><span id="barQ">View cart</span><span id="barT"></span></button></div>
+<div class="bar hide" id="bar"><button onclick="abrirCarrinho()"><span id="barQ">Ver carrinho</span><span id="barT"></span></button></div>
 <div class="modal hide" id="modal" onclick="if(event.target===this)fecha()"><div class="sheet" id="sheet"></div></div>
 
 <script>
 const C = window.APP_CONFIG || {};
 const sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
-const usd = v => (Number(v)||0).toLocaleString("en-US",{style:"currency",currency:"USD"});
+const usd = v => "US$ " + (Number(v)||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS = { get(k,d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
 const STATES = ["AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"];
@@ -173,9 +163,6 @@ let cfg = { nome_loja:"Nova Pods", aberto:true, idade_minima:21 }, prods=[], var
 let gateMem = false;
 
 function toast(m){ const t=document.createElement("div"); t.className="toast"; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),2000); }
-function gateOk(){ gateMem=true; LS.set("np_age",Date.now()); $("gate").classList.add("hide"); }
-function gateNo(){ $("gMsg").textContent="Sorry, you must be of legal age to visit this site."; }
-(function(){ const t=LS.get("np_age",0); if(t && Date.now()-t < 30*864e5) $("gate").classList.add("hide"); })();
 
 async function init(){
   const [c,p,v] = await Promise.all([
@@ -184,11 +171,11 @@ async function init(){
     sb.from("catalogo_variantes").select("*").order("ordem").order("nome")
   ]);
   if(c.data) cfg=c.data;
-  document.querySelectorAll("#gAge,.gAge2").forEach(e=>e.textContent=cfg.idade_minima||21);
-  if(p.error){ $("lista").innerHTML=`<div class="empty">The store is temporarily unavailable. Please try again soon.</div>`; return; }
+  document.querySelectorAll(".gAge2").forEach(e=>e.textContent=cfg.idade_minima||21);
+  if(p.error){ $("lista").innerHTML=`<div class="empty">A loja está indisponível no momento. Tente novamente em instantes.</div>`; return; }
   prods=p.data; vars=v.data||[];
   const av=$("aviso");
-  if(!cfg.aberto){ av.textContent="We're currently not taking orders. You can still browse — orders will be answered as soon as we're back."; av.classList.remove("hide"); av.classList.add("closed"); }
+  if(!cfg.aberto){ av.textContent="No momento não estamos recebendo pedidos. Você pode olhar os produtos — respondemos assim que voltarmos."; av.classList.remove("hide"); av.classList.add("closed"); }
   else if(cfg.aviso){ av.textContent=cfg.aviso; av.classList.remove("hide"); }
   // remove do carrinho o que não existe mais
   Object.keys(cart).forEach(k=>{ if(!vars.find(x=>x.id===k)) delete cart[k]; }); salvaCart();
@@ -202,11 +189,11 @@ function cats(){ return [...new Set(prods.map(p=>p.categoria||"Other"))]; }
 function render(){
   const q=($("busca").value||"").toLowerCase().trim();
   const cs=cats();
-  $("chips").innerHTML=[`<button class="chip ${catSel==="all"?"on":""}" onclick="setCat('all')">All</button>`,
+  $("chips").innerHTML=[`<button class="chip ${catSel==="all"?"on":""}" onclick="setCat('all')">Todos</button>`,
     ...cs.map(c=>`<button class="chip ${catSel===c?"on":""}" onclick="setCat('${esc(c).replace(/'/g,"\\'")}')">${esc(c)}</button>`)].join("");
   let list=prods.filter(p=>!q || (p.nome+" "+(p.descricao||"")+" "+(p.categoria||"")).toLowerCase().includes(q));
   if(catSel!=="all") list=list.filter(p=>(p.categoria||"Other")===catSel);
-  if(!list.length){ $("lista").innerHTML=`<div class="empty">${prods.length?"No products found.":"New products coming soon."}</div>`; atualizaBar(); return; }
+  if(!list.length){ $("lista").innerHTML=`<div class="empty">${prods.length?"Nenhum produto encontrado.":"Novos produtos em breve."}</div>`; atualizaBar(); return; }
   const grupos=[...new Set(list.map(p=>p.categoria||"Other"))];
   $("lista").innerHTML = grupos.map(g=>`<h2 class="cat brandfont"><span class="metal">${esc(g)}</span></h2><div class="grid">`+
     list.filter(p=>(p.categoria||"Other")===g).map(cardHTML).join("")+`</div>`).join("");
@@ -216,11 +203,11 @@ function setCat(c){ catSel=c; render(); window.scrollTo({top:$("busca").getBound
 function cardHTML(p){
   const vs=varsDe(p.id), disp=vs.some(v=>v.disponivel), poucas=vs.some(v=>v.ultimas), opc=vs.filter(v=>v.nome).length;
   const emEstoque = vs.some(v=>v.em_estoque);
-  const badge = !disp ? `<span class="badge b-out">Sold out</span>` : !emEstoque ? `<span class="badge b-pre">Pre-order</span>` : poucas ? `<span class="badge b-few">Last units</span>` : "";
+  const badge = !disp ? `<span class="badge b-out">Esgotado</span>` : !emEstoque ? `<span class="badge b-pre">Sob encomenda</span>` : poucas ? `<span class="badge b-few">Últimas unidades</span>` : "";
   return `<div class="card" onclick="abrirProduto('${p.id}')">
     <div class="ph">${p.foto_url?`<img src="${esc(p.foto_url)}" alt="${esc(p.nome)}" loading="lazy" onerror="this.remove()">`:`<img class="ico" src="icon.png" alt="">`}${badge}</div>
     <div class="info"><div class="nm">${esc(p.nome)}</div>${p.descricao?`<div class="ds">${esc(p.descricao)}</div>`:""}
-      ${opc>1?`<div class="opts">${opc} ${esc((p.rotulo_opcao||"option").toLowerCase())}s</div>`:""}
+      ${opc>1?`<div class="opts">${opc} opções de ${esc((p.rotulo_opcao||"sabor").toLowerCase())}</div>`:""}
       <div class="pr">${usd(p.preco_venda)}</div></div></div>`;
 }
 
@@ -236,16 +223,16 @@ function abrirProduto(id){
     <div class="pimg">${p.foto_url?`<img src="${esc(p.foto_url)}" alt="">`:`<img src="icon.png" style="width:40%;opacity:.4" alt="">`}</div>
     <div class="price">${usd(p.preco_venda)}</div>
     ${p.descricao?`<div class="desc">${esc(p.descricao)}</div>`:""}
-    ${opc?`<label>${esc(p.rotulo_opcao||"Option")}</label><div class="vars">${vs.map(x=>`<button class="vbtn ${x.id===sel.varId?"on":""}" ${x.disponivel?"":"disabled"} onclick="sel.varId='${x.id}';abrirProduto('${id}')">${esc(x.nome)}${x.ultimas?" · last units":""}</button>`).join("")}</div>`:""}
-    ${v && v.disponivel && !v.em_estoque ? `<p class="mini" style="margin-top:10px">Available on pre-order — delivery time confirmed on WhatsApp.</p>`:""}
-    <label>Quantity</label>
+    ${opc?`<label>${esc(p.rotulo_opcao||"Opção")}</label><div class="vars">${vs.map(x=>`<button class="vbtn ${x.id===sel.varId?"on":""}" ${x.disponivel?"":"disabled"} onclick="sel.varId='${x.id}';abrirProduto('${id}')">${esc(x.nome)}${x.ultimas?" · últimas":""}</button>`).join("")}</div>`:""}
+    ${v && v.disponivel && !v.em_estoque ? `<p class="mini" style="margin-top:10px">Sob encomenda — o prazo de entrega é confirmado pelo WhatsApp.</p>`:""}
+    <label>Quantidade</label>
     <div class="qty"><button onclick="sel.qtd=Math.max(1,sel.qtd-1);abrirProduto('${id}')">−</button><span>${sel.qtd}</span><button onclick="sel.qtd=Math.min(20,sel.qtd+1);abrirProduto('${id}')">+</button></div>
-    <button class="primary" ${ok?"":"disabled"} onclick="addCart()">${v&&!v.disponivel?"Sold out":"Add to cart · "+usd(p.preco_venda*sel.qtd)}</button>`;
+    <button class="primary" ${ok?"":"disabled"} onclick="addCart()">${v&&!v.disponivel?"Esgotado":"Adicionar ao carrinho · "+usd(p.preco_venda*sel.qtd)}</button>`;
   $("modal").classList.remove("hide");
 }
 function addCart(){
   if(!sel.varId) return;
-  cart[sel.varId]=(cart[sel.varId]||0)+sel.qtd; salvaCart(); fecha(); toast("Added to cart ✔"); sel={id:null}; atualizaBar();
+  cart[sel.varId]=(cart[sel.varId]||0)+sel.qtd; salvaCart(); fecha(); toast("Adicionado ao carrinho ✔"); sel={id:null}; atualizaBar();
 }
 function salvaCart(){ LS.set("np_cart",cart); }
 function linhas(){ return Object.entries(cart).map(([vid,q])=>{ const v=vars.find(x=>x.id===vid); if(!v) return null; const p=prods.find(x=>x.id===v.produto_id); if(!p) return null;
@@ -254,50 +241,50 @@ const subtotal = () => linhas().reduce((s,l)=>s+l.qtd*l.preco,0);
 function atualizaBar(){
   const n=Object.values(cart).reduce((a,b)=>a+b,0);
   $("cN").textContent=n; $("bar").classList.toggle("hide",!n);
-  $("barQ").textContent=`View cart (${n} item${n>1?"s":""})`; $("barT").textContent=usd(subtotal());
+  $("barQ").textContent=`Ver carrinho (${n} ${n>1?"itens":"item"})`; $("barT").textContent=usd(subtotal());
 }
 function mudaQ(vid,d){ cart[vid]=Math.max(0,(cart[vid]||0)+d); if(!cart[vid]) delete cart[vid]; salvaCart(); atualizaBar(); abrirCarrinho(); }
 
 /* ---------- carrinho / checkout ---------- */
 function abrirCarrinho(){
   const ls=linhas();
-  if(!ls.length){ $("sheet").innerHTML=`<button class="x" onclick="fecha()">×</button><h3>Your cart</h3><div class="empty">Your cart is empty.</div>`; $("modal").classList.remove("hide"); return; }
+  if(!ls.length){ $("sheet").innerHTML=`<button class="x" onclick="fecha()">×</button><h3>Seu carrinho</h3><div class="empty">Seu carrinho está vazio.</div>`; $("modal").classList.remove("hide"); return; }
   const indisp = ls.filter(l=>!l.disponivel);
-  $("sheet").innerHTML=`<button class="x" onclick="fecha()">×</button><h3>Your cart</h3>
+  $("sheet").innerHTML=`<button class="x" onclick="fecha()">×</button><h3>Seu carrinho</h3>
     ${ls.map(l=>`<div class="ln">${l.foto?`<img src="${esc(l.foto)}" alt="">`:`<div class="th"></div>`}
-      <div class="t"><b>${esc(l.nome)}</b><small>${usd(l.preco)} each${l.disponivel?"":" · <span style='color:#ff8a9b'>sold out</span>"}</small></div>
+      <div class="t"><b>${esc(l.nome)}</b><small>${usd(l.preco)} cada${l.disponivel?"":" · <span style='color:#ff8a9b'>esgotado</span>"}</small></div>
       <div class="q"><button onclick="mudaQ('${l.vid}',-1)">−</button><b>${l.qtd}</b><button onclick="mudaQ('${l.vid}',1)">+</button></div></div>`).join("")}
     <div class="tot"><span>Subtotal</span><span>${usd(subtotal())}</span></div>
-    <p class="mini">${esc(cfg.frete_info||"Shipping cost will be confirmed on WhatsApp.")}</p>
-    ${indisp.length?`<p class="err">Remove sold-out items to continue.</p>`:""}
-    <button class="primary" ${indisp.length?"disabled":""} onclick="abrirCheckout()">Checkout</button>`;
+    <p class="mini">${esc(cfg.frete_info||"O valor do frete é confirmado pelo WhatsApp.")}</p>
+    ${indisp.length?`<p class="err">Remova os itens esgotados para continuar.</p>`:""}
+    <button class="primary" ${indisp.length?"disabled":""} onclick="abrirCheckout()">Finalizar pedido</button>`;
   $("modal").classList.remove("hide");
 }
 function abrirCheckout(){
   const s=LS.get("np_cli",{}), pags=(cfg.pagamentos||"").split(",").map(x=>x.trim()).filter(Boolean);
   const bloq=(cfg.estados_bloqueados||"").toUpperCase().split(/[\s,]+/).filter(Boolean);
-  $("sheet").innerHTML=`<button class="x" onclick="fecha()">×</button><h3>Checkout</h3>
-    <p class="mini">Fill in your details. Your order will be sent to our WhatsApp, where we confirm shipping and payment.</p>
-    <div class="sec">Contact</div>
-    <label>Full name</label><input id="fNome" autocomplete="name" maxlength="100" value="${esc(s.nome||"")}">
-    <div class="row"><div><label>Phone (WhatsApp)</label><input id="fTel" type="tel" autocomplete="tel" maxlength="30" value="${esc(s.tel||"")}" placeholder="(555) 123-4567"></div>
-      <div><label>Email</label><input id="fEmail" type="email" autocomplete="email" maxlength="120" value="${esc(s.email||"")}"></div></div>
-    <label>Date of birth</label><input id="fNasc" type="date" value="${esc(s.nasc||"")}" max="${new Date().toISOString().slice(0,10)}">
-    <div class="sec">Shipping address</div>
-    <label>Street address</label><input id="fE1" autocomplete="address-line1" maxlength="200" value="${esc(s.e1||"")}">
-    <label>Apt, suite, unit (optional)</label><input id="fE2" autocomplete="address-line2" maxlength="200" value="${esc(s.e2||"")}">
-    <div class="row"><div style="flex:2"><label>City</label><input id="fCid" autocomplete="address-level2" maxlength="80" value="${esc(s.cid||"")}"></div>
-      <div><label>State</label><select id="fUF" autocomplete="address-level1"><option value="">—</option>${STATES.map(u=>`<option ${s.uf===u?"selected":""} ${bloq.includes(u)?"disabled":""}>${u}${bloq.includes(u)?" (n/a)":""}</option>`).join("")}</select></div>
-      <div><label>ZIP</label><input id="fZip" inputmode="numeric" autocomplete="postal-code" maxlength="10" value="${esc(s.zip||"")}"></div></div>
-    ${bloq.length?`<p class="mini" style="margin-top:6px">We currently don't ship to: ${esc(bloq.join(", "))}.</p>`:""}
-    <div class="sec">Payment</div>
-    ${pags.length?`<label>Preferred payment method</label><select id="fPag">${pags.map(x=>`<option>${esc(x)}</option>`).join("")}</select>`:`<p class="mini" style="margin-top:8px">Payment will be arranged on WhatsApp.</p>`}
-    <label>Order notes (optional)</label><textarea id="fObs" maxlength="500"></textarea>
+  $("sheet").innerHTML=`<button class="x" onclick="fecha()">×</button><h3>Finalizar pedido</h3>
+    <p class="mini">Preencha seus dados. O pedido vai para o nosso WhatsApp, onde confirmamos frete e pagamento.</p>
+    <div class="sec">Contato</div>
+    <label>Nome completo</label><input id="fNome" autocomplete="name" maxlength="100" value="${esc(s.nome||"")}">
+    <div class="row"><div><label>Telefone (WhatsApp)</label><input id="fTel" type="tel" autocomplete="tel" maxlength="30" value="${esc(s.tel||"")}" placeholder="(555) 123-4567"></div>
+      <div><label>E-mail (opcional)</label><input id="fEmail" type="email" autocomplete="email" maxlength="120" value="${esc(s.email||"")}"></div></div>
+    <label>Data de nascimento</label><input id="fNasc" type="date" value="${esc(s.nasc||"")}" max="${new Date().toISOString().slice(0,10)}">
+    <div class="sec">Endereço de entrega (EUA)</div>
+    <label>Endereço (rua e número)</label><input id="fE1" autocomplete="address-line1" maxlength="200" value="${esc(s.e1||"")}">
+    <label>Apto / complemento (opcional)</label><input id="fE2" autocomplete="address-line2" maxlength="200" value="${esc(s.e2||"")}">
+    <div class="row"><div style="flex:2"><label>Cidade</label><input id="fCid" autocomplete="address-level2" maxlength="80" value="${esc(s.cid||"")}"></div>
+      <div><label>Estado</label><select id="fUF" autocomplete="address-level1"><option value="">—</option>${STATES.map(u=>`<option ${s.uf===u?"selected":""} ${bloq.includes(u)?"disabled":""}>${u}${bloq.includes(u)?" (não atende)":""}</option>`).join("")}</select></div>
+      <div><label>ZIP code</label><input id="fZip" inputmode="numeric" autocomplete="postal-code" maxlength="10" value="${esc(s.zip||"")}"></div></div>
+    ${bloq.length?`<p class="mini" style="margin-top:6px">No momento não enviamos para: ${esc(bloq.join(", "))}.</p>`:""}
+    <div class="sec">Pagamento</div>
+    ${pags.length?`<label>Forma de pagamento</label><select id="fPag">${pags.map(x=>`<option>${esc(x)}</option>`).join("")}</select>`:`<p class="mini" style="margin-top:8px">O pagamento é combinado pelo WhatsApp.</p>`}
+    <label>Observações (opcional)</label><textarea id="fObs" maxlength="500"></textarea>
     <div class="tot"><span>Subtotal</span><span>${usd(subtotal())}</span></div>
     <p class="mini">${esc(cfg.frete_info||"")}</p>
     <label style="display:flex;gap:10px;align-items:flex-start;color:var(--tx);font-weight:500"><input type="checkbox" id="fOk" style="width:auto;margin-top:3px">
-      I confirm I am ${cfg.idade_minima||21} or older and understand that a valid ID and adult signature may be required on delivery.</label>
-    <button class="primary wa" onclick="enviar()">Send order on WhatsApp</button>
+      Confirmo que tenho ${cfg.idade_minima||21} anos ou mais e que pode ser exigido documento na entrega.</label>
+    <button class="primary wa" onclick="enviar()">Enviar pedido pelo WhatsApp</button>
     <div class="err" id="fErr"></div>`;
   $("modal").classList.remove("hide");
 }
@@ -306,25 +293,25 @@ async function enviar(){
   const g=id=>($(id)?.value||"").trim(), err=m=>{ $("fErr").textContent=m; };
   const f={ nome:g("fNome"), tel:g("fTel"), email:g("fEmail"), nasc:g("fNasc"), e1:g("fE1"), e2:g("fE2"), cid:g("fCid"), uf:g("fUF"), zip:g("fZip"), pag:$("fPag")?g("fPag"):"", obs:g("fObs") };
   const min=cfg.idade_minima||21, bloq=(cfg.estados_bloqueados||"").toUpperCase().split(/[\s,]+/).filter(Boolean);
-  if(!f.nome) return err("Please enter your full name.");
-  if(f.tel.replace(/\D/g,"").length<10) return err("Please enter a valid phone number.");
-  if(f.email && !/^\S+@\S+\.\S+$/.test(f.email)) return err("Please enter a valid email.");
-  if(!f.nasc) return err("Please enter your date of birth.");
-  if(idade(f.nasc) < min) return err(`You must be ${min} or older to order.`);
-  if(!f.e1 || !f.cid || !f.uf) return err("Please complete your shipping address.");
-  if(!/^\d{5}(-\d{4})?$/.test(f.zip)) return err("Please enter a valid ZIP code.");
-  if(bloq.includes(f.uf)) return err("Sorry, we don't ship to this state.");
-  if(!$("fOk").checked) return err("Please confirm the age statement.");
-  if(!cfg.whatsapp) return err("Store WhatsApp is not configured yet.");
+  if(!f.nome) return err("Digite seu nome completo.");
+  if(f.tel.replace(/\D/g,"").length<10) return err("Digite um telefone válido.");
+  if(f.email && !/^\S+@\S+\.\S+$/.test(f.email)) return err("Digite um e-mail válido.");
+  if(!f.nasc) return err("Informe sua data de nascimento.");
+  if(idade(f.nasc) < min) return err(`É preciso ter ${min} anos ou mais para comprar.`);
+  if(!f.e1 || !f.cid || !f.uf) return err("Preencha o endereço de entrega completo.");
+  if(!/^\d{5}(-\d{4})?$/.test(f.zip)) return err("Digite um ZIP code válido (5 dígitos).");
+  if(bloq.includes(f.uf)) return err("Desculpe, não enviamos para este estado.");
+  if(!$("fOk").checked) return err("Confirme a declaração de idade.");
+  if(!cfg.whatsapp) return err("O WhatsApp da loja ainda não foi configurado.");
   LS.set("np_cli",{nome:f.nome,tel:f.tel,email:f.email,nasc:f.nasc,e1:f.e1,e2:f.e2,cid:f.cid,uf:f.uf,zip:f.zip});
 
   const ls=linhas(), total=subtotal(), codigo=Math.random().toString(36).slice(2,7).toUpperCase();
-  const msg=[`*New order #${codigo} — ${cfg.nome_loja||"Nova Pods"}*`, "",
+  const msg=[`*Novo pedido #${codigo} — ${cfg.nome_loja||"Nova Pods"}*`, "",
     ...ls.map(l=>`${l.qtd}x ${l.nome} — ${usd(l.qtd*l.preco)}`), "",
-    `*Subtotal: ${usd(total)}* (shipping to be confirmed)`, "",
+    `*Subtotal: ${usd(total)}* (frete a confirmar)`, "",
     `👤 ${f.nome}`, `📞 ${f.tel}`, ...(f.email?[`✉️ ${f.email}`]:[]),
     `📦 ${f.e1}${f.e2?", "+f.e2:""}, ${f.cid}, ${f.uf} ${f.zip}`,
-    ...(f.pag?[`💳 ${f.pag}`]:[]), ...(f.obs?[`📝 ${f.obs}`]:[]), "", `Age confirmed ${min}+ (DOB on file).`].join("\n");
+    ...(f.pag?[`💳 ${f.pag}`]:[]), ...(f.obs?[`📝 ${f.obs}`]:[]), "", `Idade confirmada: ${min}+ (nascimento ${f.nasc.split("-").reverse().join("/")}).`].join("\n");
   const url=`https://wa.me/${String(cfg.whatsapp).replace(/\D/g,"")}?text=${encodeURIComponent(msg)}`;
   const w=window.open(url,"_blank");
   sb.from("pedidos").insert({ codigo, tipo:"online", cliente:f.nome, telefone:f.tel, email:f.email||null, nascimento:f.nasc,
@@ -332,9 +319,9 @@ async function enviar(){
     itens:ls.map(l=>({id:l.id, variante_id:l.variante_id, nome:l.nome, opcao:l.opcao, qtd:l.qtd, preco:l.preco})), total }).then(({error})=>{ if(error) console.warn(error); });
   if(!w) location.href=url;
   cart={}; salvaCart(); atualizaBar();
-  $("sheet").innerHTML=`<button class="x" onclick="fecha()">×</button><h3>Order #${codigo} sent ✔</h3>
-    <p class="desc" style="margin-top:8px">Please send the message that opened on WhatsApp. We'll reply to confirm shipping and payment.</p>
-    <a class="primary wa" style="display:block;text-align:center;text-decoration:none;margin-top:18px" href="${url}" target="_blank" rel="noopener">Open WhatsApp again</a>`;
+  $("sheet").innerHTML=`<button class="x" onclick="fecha()">×</button><h3>Pedido #${codigo} enviado ✔</h3>
+    <p class="desc" style="margin-top:8px">Envie a mensagem que abriu no WhatsApp. Respondemos para confirmar frete e pagamento.</p>
+    <a class="primary wa" style="display:block;text-align:center;text-decoration:none;margin-top:18px" href="${url}" target="_blank" rel="noopener">Abrir o WhatsApp de novo</a>`;
 }
 function fecha(){ $("modal").classList.add("hide"); }
 init();

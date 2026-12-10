@@ -251,7 +251,7 @@ const SUPABASE_ANON_KEY = "";
 
 const CATS_SAI = ["Mercadoria/Estoque","Frete/Envio","Embalagens","Marketing/Anúncios","Aluguel","Contas","Ferramentas/Assinaturas","Taxas/Impostos","Licenças","Pró-labore","Outros"];
 const CATS_ENT = ["Venda","Outros"];
-const CATS_MENU = ["Disposables","Pods","E-liquids","Hookah","Accessories","Other"];
+const CATS_MENU = ["Descartáveis","Pods","Essências","Narguilé","Acessórios","Outros"];
 const FORMAS = ["Zelle","Cash App","Venmo","Cartão","Dinheiro","Transferência"];
 
 let sb, cur = new Date(); cur.setDate(1);
@@ -614,9 +614,9 @@ function abrirCfg(){
   $("sheet").innerHTML=`<h1 style="margin-bottom:4px">Dados da loja</h1>
     <label>Nome da loja</label><input id="gNome" value="${esc(cfg.nome_loja||"")}">
     <label>WhatsApp que recebe os pedidos (com código do país)</label><input id="gWa" inputmode="tel" placeholder="5548992227420" value="${esc(cfg.whatsapp||"")}">
-    <label>Aviso no topo da loja (em inglês, opcional)</label><input id="gAv" placeholder="Ex.: Free shipping on orders over $100" value="${esc(cfg.aviso||"")}">
+    <label>Aviso no topo da loja (opcional)</label><input id="gAv" placeholder="Ex.: Frete grátis acima de US$ 100" value="${esc(cfg.aviso||"")}">
     <label>Formas de pagamento no checkout (separadas por vírgula)</label><input id="gPag" placeholder="Zelle, Cash App, Venmo — vazio = combinar no WhatsApp" value="${esc(cfg.pagamentos||"")}">
-    <label>Texto sobre frete (em inglês)</label><input id="gFr" value="${esc(cfg.frete_info||"Shipping cost will be confirmed on WhatsApp.")}">
+    <label>Texto sobre frete</label><input id="gFr" value="${esc(cfg.frete_info||"O valor do frete é confirmado pelo WhatsApp.")}">
     <div class="row"><div><label>Idade mínima</label><input id="gIdade" type="number" value="${cfg.idade_minima||21}"></div>
       <div><label>Estados onde NÃO vende</label><input id="gBloq" placeholder="Ex.: NY, CA" value="${esc(cfg.estados_bloqueados||"")}"></div></div>
     <p class="mini" style="margin-top:6px">Os estados listados aparecem bloqueados no checkout.</p>
@@ -668,7 +668,7 @@ function renderProds(){
 }
 let edVars=[], fotoNova=null;
 function abrirProd(id,c,f,t,p){
-  const x = id ? prods.find(y=>y.id===id) : { custo:c??"", frete:f??"", taxa_pct:t??"", preco_venda:p??"", rotulo_opcao:"Flavor", disponivel:true };
+  const x = id ? prods.find(y=>y.id===id) : { custo:c??"", frete:f??"", taxa_pct:t??"", preco_venda:p??"", rotulo_opcao:"Sabor", disponivel:true };
   fotoNova=null;
   edVars = id ? varsDe(id).map(v=>({id:v.id, nome:v.nome, estoque:v.estoque, minimo:v.minimo, novo:0})) : [{id:null, nome:"", estoque:0, minimo:0, novo:""}];
   $("sheet").innerHTML=`<h1 style="margin-bottom:4px">${id?"Editar":"Novo"} produto</h1>
@@ -677,18 +677,18 @@ function abrirProd(id,c,f,t,p){
       <div id="fPrev" style="width:84px;height:84px;border-radius:12px;background:var(--card2);overflow:hidden;flex:none;display:grid;place-items:center">${x.foto_url?`<img src="${esc(x.foto_url)}" style="width:100%;height:100%;object-fit:cover">`:"📷"}</div>
       <div style="flex:1"><input type="file" id="pFile" accept="image/*" onchange="previewFoto(this)" style="padding:8px">
       <input id="pFoto" value="${esc(x.foto_url||"")}" placeholder="ou cole o link da foto" style="margin-top:6px"></div></div>
-    <label>Nome (em inglês, aparece na loja)</label><input id="pNome" value="${esc(x.nome||"")}" placeholder="Ex.: Geek Bar Pulse 15000">
+    <label>Nome (aparece na loja)</label><input id="pNome" value="${esc(x.nome||"")}" placeholder="Ex.: Geek Bar Pulse 15000">
     <div class="row"><div><label>Categoria</label><input id="pCat" list="catsMenu" value="${esc(x.categoria||"")}" placeholder="Disposables"></div>
       <div><label>Mostrar na loja?</label><select id="pDisp"><option value="1">Sim</option><option value="0" ${x.disponivel===false?"selected":""}>Não (oculto)</option></select></div></div>
     <datalist id="catsMenu">${[...new Set([...CATS_MENU,...prods.map(p=>p.categoria).filter(Boolean)])].map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
-    <label>Descrição (em inglês)</label><textarea id="pDesc" rows="3" placeholder="Ex.: 15,000 puffs · 5% nicotine · rechargeable">${esc(x.descricao||"")}</textarea>
+    <label>Descrição</label><textarea id="pDesc" rows="3" placeholder="Ex.: Até 15.000 puffs · 5% nicotina · recarregável">${esc(x.descricao||"")}</textarea>
     <div class="row"><div><label>Custo ($)</label><input id="pCusto" type="number" step="0.01" inputmode="decimal" value="${x.custo}" oninput="prevProd()"></div>
       <div><label>Outros custos ($)</label><input id="pFrete" type="number" step="0.01" inputmode="decimal" value="${x.frete}" oninput="prevProd()"></div></div>
     <div class="row"><div><label>Taxas (%)</label><input id="pTaxa" type="number" step="0.1" inputmode="decimal" value="${x.taxa_pct}" oninput="prevProd()"></div>
       <div><label>Preço de venda ($)</label><input id="pPreco" type="number" step="0.01" inputmode="decimal" value="${x.preco_venda}" oninput="prevProd()"></div></div>
     <div class="res" id="pRes"></div>
     <h2>Variações e estoque</h2>
-    <div class="row"><div><label>Nome da variação na loja</label><select id="pRot">${["Flavor","Color","Size","Strength","Option"].map(o=>`<option ${x.rotulo_opcao===o?"selected":""}>${o}</option>`).join("")}</select></div>
+    <div class="row"><div><label>Nome da variação na loja</label><select id="pRot">${["Sabor","Cor","Tamanho","Nicotina","Opção"].map(o=>`<option ${x.rotulo_opcao===o?"selected":""}>${o}</option>`).join("")}</select></div>
       <div><label>Sem estoque</label><select id="pEnc"><option value="0">Esgotado</option><option value="1" ${x.sob_encomenda?"selected":""}>Vende sob encomenda</option></select></div></div>
     <p class="mini" style="margin:8px 0">Uma linha por sabor/cor. Produto sem variação: deixe uma linha com o nome vazio.</p>
     <div id="varBox"></div>
