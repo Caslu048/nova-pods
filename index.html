@@ -223,7 +223,7 @@ function abrirProduto(id){
     <div class="price">${usd(p.preco_venda)}</div>
     ${p.descricao?`<div class="desc">${esc(p.descricao)}</div>`:""}
     ${opc?`<label>${esc(p.rotulo_opcao||"Opção")}</label><div class="vars">${vs.map(x=>`<button class="vbtn ${x.id===sel.varId?"on":""}" ${x.disponivel?"":"disabled"} onclick="sel.varId='${x.id}';abrirProduto('${id}')">${esc(x.nome)}${x.ultimas?" · últimas":""}</button>`).join("")}</div>`:""}
-    ${v && v.disponivel && !v.em_estoque ? `<p class="mini" style="margin-top:10px">Sob encomenda — o prazo de entrega é confirmado pelo WhatsApp.</p>`:""}
+    ${v && v.disponivel && !v.em_estoque ? `<p class="mini" style="margin-top:10px">Disponibilidade e prazo de entrega confirmados pelo WhatsApp.</p>`:""}
     <label>Quantidade</label>
     <div class="qty"><button onclick="sel.qtd=Math.max(1,sel.qtd-1);abrirProduto('${id}')">−</button><span>${sel.qtd}</span><button onclick="sel.qtd=Math.min(20,sel.qtd+1);abrirProduto('${id}')">+</button></div>
     <button class="primary" ${ok?"":"disabled"} onclick="addCart()">${v&&!v.disponivel?"Esgotado":"Adicionar ao carrinho · "+usd(p.preco_venda*sel.qtd)}</button>`;
