@@ -215,8 +215,8 @@ a{color:var(--acc)}
       <h2>Calculadora de preço</h2>
       <div class="calc">
         <div class="row">
-          <div><label>Custo do produto ($)</label><input id="cCusto" type="number" inputmode="decimal" step="0.01" oninput="calc()"></div>
-          <div><label>Outros custos ($)</label><input id="cFrete" type="number" inputmode="decimal" step="0.01" placeholder="embalagem, envio" oninput="calc()"></div>
+          <div><label>Custo do produto (R$)</label><input id="cCusto" type="number" inputmode="decimal" step="0.01" oninput="calc()"></div>
+          <div><label>Outros custos (R$)</label><input id="cFrete" type="number" inputmode="decimal" step="0.01" placeholder="embalagem, envio" oninput="calc()"></div>
         </div>
         <div class="row">
           <div><label>Taxas sobre venda (%)</label><input id="cTaxa" type="number" inputmode="decimal" step="0.1" placeholder="cartão / app" oninput="calc()"></div>
@@ -258,7 +258,7 @@ let sb, cur = new Date(); cur.setDate(1);
 let lanc = [], hist = [], fixos = [], prods = [], vars = [], peds = [], cfg = {}, movs = [], filtro = "todos", filtroPed = "todos", aba = "tResumo";
 
 const $ = id => document.getElementById(id);
-const brl = v => (Number(v)||0).toLocaleString("en-US",{style:"currency",currency:"USD"});
+const brl = v => (Number(v)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const pad = n => String(n).padStart(2,"0");
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const hoje = () => iso(new Date());
@@ -403,7 +403,7 @@ function abrirLanc(id){
   $("sheet").innerHTML = `
     <h1 style="margin-bottom:12px">${x?"Editar":"Novo"} lançamento</h1>
     <div class="seg" id="sTipo"><button data-v="entrada" class="in">↓ Entrou</button><button data-v="saida" class="out">↑ Saiu</button></div>
-    <label>Valor ($)</label><input id="iValor" type="number" inputmode="decimal" step="0.01" value="${x?.valor??""}" placeholder="0,00">
+    <label>Valor (R$)</label><input id="iValor" type="number" inputmode="decimal" step="0.01" value="${x?.valor??""}" placeholder="0,00">
     <label>Descrição</label><input id="iDesc" value="${esc(x?.descricao||"")}" placeholder="Ex.: venda perfume, compra fornecedor">
     <div class="row"><div><label>Data</label><input id="iData" type="date" value="${defData}"></div>
       <div><label>Categoria</label><select id="iCat"></select></div></div>
@@ -411,7 +411,7 @@ function abrirLanc(id){
     <div class="seg" id="sStatus"><button data-v="pago" class="nt">✔ Pago / recebido</button><button data-v="pendente" class="nt">⏳ Pendente</button></div>
     <div class="row"><div><label>Vencimento</label><input id="iVenc" type="date" value="${x?.vencimento||""}"></div>
       <div><label>Forma</label><select id="iForma"><option value="">—</option>${FORMAS.map(f=>`<option ${x?.forma===f?"selected":""}>${f}</option>`).join("")}</select></div></div>
-    <div id="custoBox"><label>Custo da mercadoria vendida ($, opcional — para calcular o lucro)</label><input id="iCusto" type="number" inputmode="decimal" step="0.01" value="${x?.custo??""}"></div>
+    <div id="custoBox"><label>Custo da mercadoria vendida (R$, opcional — para calcular o lucro)</label><input id="iCusto" type="number" inputmode="decimal" step="0.01" value="${x?.custo??""}"></div>
     <div style="height:18px"></div>
     <button class="btn" onclick="salvarLanc('${x?.id||""}')">Salvar</button>
     ${x?`<div style="height:8px"></div><div class="row"><button class="btn ghost" onclick="duplicar('${x.id}')">Duplicar</button><button class="btn red" onclick="excluir('lancamentos','${x.id}')">Excluir</button></div>`:""}`;
@@ -465,7 +465,7 @@ function abrirFixo(id){
   const f = id ? fixos.find(x=>x.id===id) : null;
   $("sheet").innerHTML=`<h1 style="margin-bottom:4px">${f?"Editar":"Novo"} gasto fixo</h1>
     <label>Descrição</label><input id="xDesc" value="${esc(f?.descricao||"")}" placeholder="Ex.: Aluguel">
-    <div class="row"><div><label>Valor mensal ($)</label><input id="xVal" type="number" inputmode="decimal" step="0.01" value="${f?.valor??""}"></div>
+    <div class="row"><div><label>Valor mensal (R$)</label><input id="xVal" type="number" inputmode="decimal" step="0.01" value="${f?.valor??""}"></div>
       <div><label>Dia de vencimento</label><input id="xDia" type="number" min="1" max="31" value="${f?.dia_vencimento??""}"></div></div>
     <label>Categoria</label><select id="xCat">${CATS_SAI.map(c=>`<option ${f?.categoria===c?"selected":""}>${c}</option>`).join("")}</select>
     <label>Situação</label><select id="xAt"><option value="1">Ativo</option><option value="0" ${f&&!f.ativo?"selected":""}>Pausado</option></select>
@@ -614,7 +614,7 @@ function abrirCfg(){
   $("sheet").innerHTML=`<h1 style="margin-bottom:4px">Dados da loja</h1>
     <label>Nome da loja</label><input id="gNome" value="${esc(cfg.nome_loja||"")}">
     <label>WhatsApp que recebe os pedidos (com código do país)</label><input id="gWa" inputmode="tel" placeholder="5548992227420" value="${esc(cfg.whatsapp||"")}">
-    <label>Aviso no topo da loja (opcional)</label><input id="gAv" placeholder="Ex.: Frete grátis acima de US$ 100" value="${esc(cfg.aviso||"")}">
+    <label>Aviso no topo da loja (opcional)</label><input id="gAv" placeholder="Ex.: Entrega grátis acima de R$ 300" value="${esc(cfg.aviso||"")}">
     <label>Formas de pagamento no checkout (separadas por vírgula)</label><input id="gPag" placeholder="Zelle, Cash App, Venmo — vazio = combinar no WhatsApp" value="${esc(cfg.pagamentos||"")}">
     <label>Texto sobre frete</label><input id="gFr" value="${esc(cfg.frete_info||"O valor do frete é confirmado pelo WhatsApp.")}">
     <div class="row"><div><label>Idade mínima</label><input id="gIdade" type="number" value="${cfg.idade_minima||21}"></div>
@@ -682,10 +682,10 @@ function abrirProd(id,c,f,t,p){
       <div><label>Mostrar na loja?</label><select id="pDisp"><option value="1">Sim</option><option value="0" ${x.disponivel===false?"selected":""}>Não (oculto)</option></select></div></div>
     <datalist id="catsMenu">${[...new Set([...CATS_MENU,...prods.map(p=>p.categoria).filter(Boolean)])].map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
     <label>Descrição</label><textarea id="pDesc" rows="3" placeholder="Ex.: Até 15.000 puffs · 5% nicotina · recarregável">${esc(x.descricao||"")}</textarea>
-    <div class="row"><div><label>Custo ($)</label><input id="pCusto" type="number" step="0.01" inputmode="decimal" value="${x.custo}" oninput="prevProd()"></div>
-      <div><label>Outros custos ($)</label><input id="pFrete" type="number" step="0.01" inputmode="decimal" value="${x.frete}" oninput="prevProd()"></div></div>
+    <div class="row"><div><label>Custo (R$)</label><input id="pCusto" type="number" step="0.01" inputmode="decimal" value="${x.custo}" oninput="prevProd()"></div>
+      <div><label>Outros custos (R$)</label><input id="pFrete" type="number" step="0.01" inputmode="decimal" value="${x.frete}" oninput="prevProd()"></div></div>
     <div class="row"><div><label>Taxas (%)</label><input id="pTaxa" type="number" step="0.1" inputmode="decimal" value="${x.taxa_pct}" oninput="prevProd()"></div>
-      <div><label>Preço de venda ($)</label><input id="pPreco" type="number" step="0.01" inputmode="decimal" value="${x.preco_venda}" oninput="prevProd()"></div></div>
+      <div><label>Preço de venda (R$)</label><input id="pPreco" type="number" step="0.01" inputmode="decimal" value="${x.preco_venda}" oninput="prevProd()"></div></div>
     <div class="res" id="pRes"></div>
     <h2>Variações e estoque</h2>
     <div class="row"><div><label>Nome da variação na loja</label><select id="pRot">${["Sabor","Cor","Tamanho","Nicotina","Opção"].map(o=>`<option ${x.rotulo_opcao===o?"selected":""}>${o}</option>`).join("")}</select></div>
@@ -812,7 +812,7 @@ function renderEntrada(){
     ${ent.map((e,k)=>`<div class="calc" style="margin-top:10px;padding:10px">
       <select id="enI${k}" onchange="entLe();entAuto(${k})">${optVars(e.vid)}</select>
       <div class="row"><div><label>Quantidade</label><input id="enQ${k}" type="number" inputmode="numeric" value="${e.qtd}" oninput="entLe();entAuto(${k})"></div>
-        <div><label>Valor total ($)</label><input id="enV${k}" type="number" inputmode="decimal" step="0.01" value="${e.valor}" oninput="entLe();entTot()"></div></div>
+        <div><label>Valor total (R$)</label><input id="enV${k}" type="number" inputmode="decimal" step="0.01" value="${e.valor}" oninput="entLe();entTot()"></div></div>
       ${ent.length>1?`<button class="chip" style="margin-top:8px" onclick="entLe();ent.splice(${k},1);renderEntrada()">remover</button>`:""}</div>`).join("")}
     <div style="height:8px"></div><button class="btn sm ghost" onclick="entLe();ent.push({vid:ent[ent.length-1].vid,qtd:'',valor:''});renderEntrada()">+ Outro produto</button>
     <label>Fornecedor (opcional)</label><input id="enF">

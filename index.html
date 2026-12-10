@@ -144,8 +144,7 @@ footer b{color:#c8d0dd}
 
 <footer>
   <b>Nova Pods</b> · Inovação · Qualidade · Comprometimento<br>
-  Venda proibida para menores de <span class="gAge2">21</span> anos. Pode ser exigido documento e assinatura de adulto na entrega.<br>
-  Pedidos confirmados e pagos pelo WhatsApp.
+  Venda proibida para menores de <span class="gAge2">21</span> anos.   Pedidos confirmados e pagos pelo WhatsApp.
 </footer>
 
 <div class="bar hide" id="bar"><button onclick="abrirCarrinho()"><span id="barQ">Ver carrinho</span><span id="barT"></span></button></div>
@@ -155,7 +154,7 @@ footer b{color:#c8d0dd}
 const C = window.APP_CONFIG || {};
 const sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
-const usd = v => "US$ " + (Number(v)||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const usd = v => (Number(v)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS = { get(k,d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
 const STATES = ["AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"];
@@ -262,65 +261,46 @@ function abrirCarrinho(){
 }
 function abrirCheckout(){
   const s=LS.get("np_cli",{}), pags=(cfg.pagamentos||"").split(",").map(x=>x.trim()).filter(Boolean);
-  const bloq=(cfg.estados_bloqueados||"").toUpperCase().split(/[\s,]+/).filter(Boolean);
   $("sheet").innerHTML=`<button class="x" onclick="fecha()">×</button><h3>Finalizar pedido</h3>
-    <p class="mini">Preencha seus dados. O pedido vai para o nosso WhatsApp, onde confirmamos frete e pagamento.</p>
-    <div class="sec">Contato</div>
-    <label>Nome completo</label><input id="fNome" autocomplete="name" maxlength="100" value="${esc(s.nome||"")}">
-    <div class="row"><div><label>Telefone (WhatsApp)</label><input id="fTel" type="tel" autocomplete="tel" maxlength="30" value="${esc(s.tel||"")}" placeholder="(555) 123-4567"></div>
-      <div><label>E-mail (opcional)</label><input id="fEmail" type="email" autocomplete="email" maxlength="120" value="${esc(s.email||"")}"></div></div>
-    <label>Data de nascimento</label><input id="fNasc" type="date" value="${esc(s.nasc||"")}" max="${new Date().toISOString().slice(0,10)}">
-    <div class="sec">Endereço de entrega (EUA)</div>
-    <label>Endereço (rua e número)</label><input id="fE1" autocomplete="address-line1" maxlength="200" value="${esc(s.e1||"")}">
-    <label>Apto / complemento (opcional)</label><input id="fE2" autocomplete="address-line2" maxlength="200" value="${esc(s.e2||"")}">
-    <div class="row"><div style="flex:2"><label>Cidade</label><input id="fCid" autocomplete="address-level2" maxlength="80" value="${esc(s.cid||"")}"></div>
-      <div><label>Estado</label><select id="fUF" autocomplete="address-level1"><option value="">—</option>${STATES.map(u=>`<option ${s.uf===u?"selected":""} ${bloq.includes(u)?"disabled":""}>${u}${bloq.includes(u)?" (não atende)":""}</option>`).join("")}</select></div>
-      <div><label>ZIP code</label><input id="fZip" inputmode="numeric" autocomplete="postal-code" maxlength="10" value="${esc(s.zip||"")}"></div></div>
-    ${bloq.length?`<p class="mini" style="margin-top:6px">No momento não enviamos para: ${esc(bloq.join(", "))}.</p>`:""}
-    <div class="sec">Pagamento</div>
-    ${pags.length?`<label>Forma de pagamento</label><select id="fPag">${pags.map(x=>`<option>${esc(x)}</option>`).join("")}</select>`:`<p class="mini" style="margin-top:8px">O pagamento é combinado pelo WhatsApp.</p>`}
+    <p class="mini">O pedido vai para o nosso WhatsApp, onde confirmamos entrega e pagamento.</p>
+    <label>Nome</label><input id="fNome" autocomplete="name" maxlength="100" value="${esc(s.nome||"")}">
+    <label>Endereço</label><input id="fE1" autocomplete="street-address" maxlength="200" value="${esc(s.e1||"")}" placeholder="Rua, número, apto">
+    <label>Bairro</label><input id="fBairro" maxlength="120" value="${esc(s.bairro||"")}">
+    ${pags.length?`<label>Forma de pagamento</label><select id="fPag">${pags.map(x=>`<option>${esc(x)}</option>`).join("")}</select>`:""}
     <label>Observações (opcional)</label><textarea id="fObs" maxlength="500"></textarea>
-    <div class="tot"><span>Subtotal</span><span>${usd(subtotal())}</span></div>
+    <div class="tot"><span>Total</span><span>${usd(subtotal())}</span></div>
     <p class="mini">${esc(cfg.frete_info||"")}</p>
     <label style="display:flex;gap:10px;align-items:flex-start;color:var(--tx);font-weight:500"><input type="checkbox" id="fOk" style="width:auto;margin-top:3px">
-      Confirmo que tenho ${cfg.idade_minima||21} anos ou mais e que pode ser exigido documento na entrega.</label>
+      Tenho ${cfg.idade_minima||21} anos ou mais.</label>
     <button class="primary wa" onclick="enviar()">Enviar pedido pelo WhatsApp</button>
     <div class="err" id="fErr"></div>`;
   $("modal").classList.remove("hide");
 }
-function idade(d){ const n=new Date(d+"T12:00:00"), h=new Date(); let a=h.getFullYear()-n.getFullYear(); const m=h.getMonth()-n.getMonth(); if(m<0||(m===0&&h.getDate()<n.getDate())) a--; return a; }
 async function enviar(){
   const g=id=>($(id)?.value||"").trim(), err=m=>{ $("fErr").textContent=m; };
-  const f={ nome:g("fNome"), tel:g("fTel"), email:g("fEmail"), nasc:g("fNasc"), e1:g("fE1"), e2:g("fE2"), cid:g("fCid"), uf:g("fUF"), zip:g("fZip"), pag:$("fPag")?g("fPag"):"", obs:g("fObs") };
-  const min=cfg.idade_minima||21, bloq=(cfg.estados_bloqueados||"").toUpperCase().split(/[\s,]+/).filter(Boolean);
-  if(!f.nome) return err("Digite seu nome completo.");
-  if(f.tel.replace(/\D/g,"").length<10) return err("Digite um telefone válido.");
-  if(f.email && !/^\S+@\S+\.\S+$/.test(f.email)) return err("Digite um e-mail válido.");
-  if(!f.nasc) return err("Informe sua data de nascimento.");
-  if(idade(f.nasc) < min) return err(`É preciso ter ${min} anos ou mais para comprar.`);
-  if(!f.e1 || !f.cid || !f.uf) return err("Preencha o endereço de entrega completo.");
-  if(!/^\d{5}(-\d{4})?$/.test(f.zip)) return err("Digite um ZIP code válido (5 dígitos).");
-  if(bloq.includes(f.uf)) return err("Desculpe, não enviamos para este estado.");
-  if(!$("fOk").checked) return err("Confirme a declaração de idade.");
+  const f={ nome:g("fNome"), e1:g("fE1"), bairro:g("fBairro"), pag:$("fPag")?g("fPag"):"", obs:g("fObs") };
+  const min=cfg.idade_minima||21;
+  if(!f.nome) return err("Digite seu nome.");
+  if(!f.e1) return err("Digite o endereço de entrega.");
+  if(!f.bairro) return err("Digite o bairro.");
+  if(!$("fOk").checked) return err(`Confirme que tem ${min} anos ou mais.`);
   if(!cfg.whatsapp) return err("O WhatsApp da loja ainda não foi configurado.");
-  LS.set("np_cli",{nome:f.nome,tel:f.tel,email:f.email,nasc:f.nasc,e1:f.e1,e2:f.e2,cid:f.cid,uf:f.uf,zip:f.zip});
+  LS.set("np_cli",{nome:f.nome,e1:f.e1,bairro:f.bairro});
 
   const ls=linhas(), total=subtotal(), codigo=Math.random().toString(36).slice(2,7).toUpperCase();
   const msg=[`*Novo pedido #${codigo} — ${cfg.nome_loja||"Nova Pods"}*`, "",
     ...ls.map(l=>`${l.qtd}x ${l.nome} — ${usd(l.qtd*l.preco)}`), "",
-    `*Subtotal: ${usd(total)}* (frete a confirmar)`, "",
-    `👤 ${f.nome}`, `📞 ${f.tel}`, ...(f.email?[`✉️ ${f.email}`]:[]),
-    `📦 ${f.e1}${f.e2?", "+f.e2:""}, ${f.cid}, ${f.uf} ${f.zip}`,
-    ...(f.pag?[`💳 ${f.pag}`]:[]), ...(f.obs?[`📝 ${f.obs}`]:[]), "", `Idade confirmada: ${min}+ (nascimento ${f.nasc.split("-").reverse().join("/")}).`].join("\n");
+    `*Total: ${usd(total)}*`, "",
+    `👤 ${f.nome}`, `📦 ${f.e1} — ${f.bairro}`,
+    ...(f.pag?[`💳 ${f.pag}`]:[]), ...(f.obs?[`📝 ${f.obs}`]:[])].join("\n");
   const url=`https://wa.me/${String(cfg.whatsapp).replace(/\D/g,"")}?text=${encodeURIComponent(msg)}`;
   const w=window.open(url,"_blank");
-  sb.from("pedidos").insert({ codigo, tipo:"online", cliente:f.nome, telefone:f.tel, email:f.email||null, nascimento:f.nasc,
-    endereco1:f.e1, endereco2:f.e2||null, cidade:f.cid, estado:f.uf, cep:f.zip, pagamento:f.pag||null, obs:f.obs||null,
+  sb.from("pedidos").insert({ codigo, tipo:"online", cliente:f.nome, endereco1:f.e1, endereco2:f.bairro, pagamento:f.pag||null, obs:f.obs||null,
     itens:ls.map(l=>({id:l.id, variante_id:l.variante_id, nome:l.nome, opcao:l.opcao, qtd:l.qtd, preco:l.preco})), total }).then(({error})=>{ if(error) console.warn(error); });
   if(!w) location.href=url;
   cart={}; salvaCart(); atualizaBar();
   $("sheet").innerHTML=`<button class="x" onclick="fecha()">×</button><h3>Pedido #${codigo} enviado ✔</h3>
-    <p class="desc" style="margin-top:8px">Envie a mensagem que abriu no WhatsApp. Respondemos para confirmar frete e pagamento.</p>
+    <p class="desc" style="margin-top:8px">Envie a mensagem que abriu no WhatsApp. Respondemos para confirmar entrega e pagamento.</p>
     <a class="primary wa" style="display:block;text-align:center;text-decoration:none;margin-top:18px" href="${url}" target="_blank" rel="noopener">Abrir o WhatsApp de novo</a>`;
 }
 function fecha(){ $("modal").classList.add("hide"); }
