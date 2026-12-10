@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#03050a">
-<title>Nova Pods — Painel</title>
+<meta name="theme-color" content="#070605">
+<title>Alpha Pods — Painel</title>
 <link rel="icon" href="icon.png">
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#03050a;--card:#0b111d;--card2:#111a2b;--line:#1b2740;--tx:#eef2f8;--mut:#8e9ab2;--ok:#2fbf71;--bad:#ef5b5b;--warn:#f0b429;--acc:#2f8cff;--r:14px}
+:root{--bg:#070605;--card:#120f0b;--card2:#1a1610;--line:#2e271c;--tx:#f5f0e6;--mut:#a89f8f;--ok:#2fbf71;--bad:#ef5b5b;--warn:#f0b429;--acc:#e8a93a;--r:14px}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;padding-bottom:90px;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
@@ -33,7 +33,7 @@ h2{font-size:15px;font-weight:600;margin:20px 0 10px;color:var(--mut);text-trans
 .item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
 .item:last-child{border-bottom:0}
 .item .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:16px;flex:none}
-.ic.in{background:#2fbf7122;color:var(--ok)}.ic.out{background:#ef5b5b22;color:var(--bad)}.ic.fx{background:#2f8cff22;color:var(--acc)}
+.ic.in{background:#2fbf7122;color:var(--ok)}.ic.out{background:#ef5b5b22;color:var(--bad)}.ic.fx{background:#e8a93a22;color:var(--acc)}
 .item .tx{flex:1;min-width:0}
 .item .tx div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .tx small{color:var(--mut);font-size:12px}
@@ -55,7 +55,7 @@ h2{font-size:15px;font-weight:600;margin:20px 0 10px;color:var(--mut);text-trans
 .nav button i{font-style:normal;font-size:19px}
 .nav button.on{color:var(--tx)}
 .nav button{position:relative}.badge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--bad);color:#fff;font-style:normal;font-size:10px;font-weight:700;border-radius:999px;padding:1px 6px}
-.fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--acc);border:0;font-size:28px;box-shadow:0 8px 24px #2f8cff55;cursor:pointer}
+.fab{position:fixed;right:18px;bottom:calc(84px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--acc);border:0;font-size:28px;box-shadow:0 8px 24px #e8a93a55;cursor:pointer}
 .modal{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .sheet{background:var(--card);width:100%;max-width:720px;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
 @media(min-width:760px){.modal{align-items:center}.sheet{border-radius:20px;max-width:480px}}
@@ -88,6 +88,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .mini{font-size:12px;color:var(--mut)}
 a{color:var(--acc)}
+.btn:not(.ghost):not(.red),.fab,.chip.on,.seg button.on.nt{color:#1a1206}
+.btn.ghost{color:var(--tx)}
 </style>
 </head>
 <body>
@@ -105,7 +107,7 @@ a{color:var(--acc)}
 
 <!-- LOGIN -->
 <div id="vLogin" class="auth hide">
-  <img src="logo.jpg" alt="Nova Pods" style="width:100%;border-radius:14px;margin-bottom:12px"><h1>Painel</h1>
+  <img src="logo.jpg" alt="Alpha Pods" style="width:100%;border-radius:14px;margin-bottom:12px"><h1>Painel</h1>
   <p>Entre com seu usuário e senha.</p>
   <label>Usuário</label><input id="lgEmail" autocapitalize="none" autocomplete="username" placeholder="ex.: italo">
   <label>Senha</label><input id="lgPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')entrar()">
@@ -287,7 +289,7 @@ function salvarConfig(){
 }
 async function entrar(){
   $("lgErr").textContent="";
-  let u=$("lgEmail").value.trim().toLowerCase(); if(u && !u.includes("@")) u += "@novapods.local";
+  let u=$("lgEmail").value.trim().toLowerCase(); if(u && !u.includes("@")) u += "@alphapods.local";
   const { error } = await sb.auth.signInWithPassword({ email:u, password:$("lgPass").value });
   if(error){ $("lgErr").textContent = "Usuário ou senha inválidos."; return; }
   startApp();
@@ -605,7 +607,7 @@ async function carregarCfg(){
 }
 function renderCfg(){
   $("cfgBox").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center">
-      <b>${esc(cfg.nome_loja||"Nova Pods")}</b><span class="tag ${cfg.aberto?"pago":"pendente"}">${cfg.aberto?"recebendo pedidos":"pausada"}</span></div>
+      <b>${esc(cfg.nome_loja||"Alpha Pods")}</b><span class="tag ${cfg.aberto?"pago":"pendente"}">${cfg.aberto?"recebendo pedidos":"pausada"}</span></div>
     <p class="mini" style="margin-top:4px">WhatsApp: ${cfg.whatsapp?esc(cfg.whatsapp):"<span class='neg'>não configurado</span>"} · idade mínima ${cfg.idade_minima||21}+${cfg.estados_bloqueados?" · não envia: "+esc(cfg.estados_bloqueados):""}</p>
     <div class="row" style="margin-top:10px"><button class="btn sm ghost" onclick="abrirCfg()">⚙️ Configurar</button><button class="btn sm ghost" onclick="toggleAberto()">${cfg.aberto?"Pausar":"Reabrir"} loja</button><button class="btn sm ghost" onclick="window.open(linkLoja())">👁 Ver loja</button></div>`;
 }
@@ -626,7 +628,7 @@ function abrirCfg(){
 async function salvaCfg(){
   const wa=$("gWa").value.replace(/\D/g,"");
   if(wa && (wa.length<11 || wa.length>13)){ toast("WhatsApp: use código do país + número, ex.: 5548992227420"); return; }
-  const row={ id:1, nome_loja:$("gNome").value.trim()||"Nova Pods", whatsapp:wa||null, aviso:$("gAv").value.trim()||null, pagamentos:$("gPag").value.trim()||null,
+  const row={ id:1, nome_loja:$("gNome").value.trim()||"Alpha Pods", whatsapp:wa||null, aviso:$("gAv").value.trim()||null, pagamentos:$("gPag").value.trim()||null,
     frete_info:$("gFr").value.trim()||null, idade_minima:Math.max(18,+$("gIdade").value||21), estados_bloqueados:$("gBloq").value.toUpperCase().trim()||null };
   const { error } = await sb.from("config").upsert(row); if(error){ erro(error); return; }
   fecha(); toast("Salvo ✔"); carregarCfg();
