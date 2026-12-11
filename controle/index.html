@@ -520,7 +520,7 @@ function renderPeds(){
         <small style="white-space:normal;display:block">${hr}${p.pagamento?" · 💳 "+esc(p.pagamento):""}${p.telefone?" · 📞 "+esc(p.telefone):""}${p.email?" · "+esc(p.email):""}</small>
         ${end.trim()?`<div class="mini" style="white-space:normal;margin-top:4px">📍 ${esc(end)}</div>`:""}
         ${p.nascimento?`<div class="mini">🎂 nasc. ${p.nascimento.split("-").reverse().join("/")}</div>`:""}
-        <div class="mini" style="white-space:normal;margin-top:6px;color:var(--tx)">${(p.itens||[]).map(i=>`${i.qtd}x ${esc(i.nome)}`).join("<br>")}</div>
+        <div class="mini" style="white-space:normal;margin-top:6px;color:var(--tx)">${(p.itens||[]).map(i=>i.encomenda?`<span style="color:var(--blue2)">${i.qtd}x ${esc(i.nome)} (aprovar)</span>`:`${i.qtd}x ${esc(i.nome)}`).join("<br>")}</div>
         ${p.obs?`<div class="mini" style="white-space:normal;margin-top:4px">📝 ${esc(p.obs)}</div>`:""}
         ${p.rastreio?`<div class="mini" style="margin-top:4px">🚚 Rastreio: <b>${esc(p.rastreio)}</b></div>`:""}
       </div>
@@ -535,7 +535,7 @@ function renderPeds(){
 }
 function custoItens(itens){
   let c=0;
-  (itens||[]).forEach(i=>{ const p=prods.find(x=>x.id===i.id); if(p) c += i.qtd*(+p.custo + +p.frete) + i.qtd*i.preco*(+p.taxa_pct)/100; });
+  (itens||[]).forEach(i=>{ if(i.encomenda) return; const p=prods.find(x=>x.id===i.id); if(p) c += i.qtd*(+p.custo + +p.frete) + i.qtd*i.preco*(+p.taxa_pct)/100; });
   return Math.round(c*100)/100;
 }
 async function confirmaPed(id){
