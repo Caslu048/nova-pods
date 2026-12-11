@@ -72,7 +72,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--blue2);outline-offs
 .tools{display:flex;gap:10px;align-items:center;margin:22px 0 8px;flex-wrap:wrap}
 .search{flex:1;min-width:200px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:none}
 .search:focus{border-color:var(--blue);box-shadow:0 0 0 3px #e8a93a22}
-.chips{position:sticky;top:66px;z-index:9;background:linear-gradient(var(--bg) 70%,transparent);display:flex;gap:8px;overflow-x:auto;padding:10px 0 14px;scrollbar-width:none}
+.chips{position:sticky;top:66px;z-index:9;background:linear-gradient(var(--bg) 70%,transparent);display:flex;gap:8px;overflow-x:auto;padding:10px 18px 14px;margin:0 -18px;scrollbar-width:none;scroll-padding:0 18px;-webkit-mask:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 28px),transparent)}
+.chips::-webkit-scrollbar{display:none}
 .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px;white-space:nowrap;cursor:pointer;font-weight:600;color:var(--mut)}
 .chip.on{color:#fff;border-color:var(--blue);background:#2a1d08;box-shadow:inset 0 0 12px #e8a93a44}
 
@@ -115,7 +116,13 @@ label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px;font-weigh
 .vbtn{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:600;font-size:14px}
 .vbtn.on{border-color:var(--blue);background:#2a1d08;box-shadow:inset 0 0 12px #e8a93a44;color:#fff}
 .vbtn[disabled]{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.vbtn.enc{border-style:dashed;color:var(--mut)}.vbtn.enc.on{color:#fff}
+.vbtn small{font-weight:500;font-size:11px;color:var(--mut);margin-left:4px}
+.stk{margin-top:12px;font-size:13px;line-height:1.45;padding:10px 12px;border-radius:10px;background:#1a140b;border:1px solid #3a2e1c;color:#e8dcc6}
+.stk.enc{border-style:dashed}
+.ln .t small.e{display:block;color:var(--blue2)}
 .qty{display:flex;align-items:center;gap:10px}
+.qty button[disabled]{opacity:.35;cursor:not-allowed}
 .qty button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:20px;cursor:pointer}
 .qty span{min-width:26px;text-align:center;font-weight:800;font-size:17px}
 .primary{width:100%;margin-top:18px;background:linear-gradient(90deg,#b9781f,#e8a93a);color:#1a1206;border:0;border-radius:14px;padding:15px;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 6px 24px #e8a93a44}
@@ -217,6 +224,10 @@ async function init(){
 const varsDe = id => vars.filter(v=>v.produto_id===id);
 const temOpcoes = id => varsDe(id).some(v=>v.nome);
 const disponivel = id => varsDe(id).some(v=>v.disponivel);
+const prodDe = v => prods.find(p=>p.id===v.produto_id);
+const estq = v => Math.max(0, Number(v?.estoque ?? (v?.em_estoque?99:0)) || 0);
+const encomendavel = v => !!prodDe(v)?.sob_encomenda;
+const maxQ = v => encomendavel(v) ? 50 : estq(v);
 function cats(){ return [...new Set(prods.map(p=>p.categoria||"Other"))]; }
 
 function render(){
@@ -234,9 +245,9 @@ function render(){
 }
 function setCat(c){ catSel=c; render(); window.scrollTo({top:$("busca").getBoundingClientRect().top+scrollY-80,behavior:"smooth"}); }
 function cardHTML(p){
-  const vs=varsDe(p.id), disp=vs.some(v=>v.disponivel), poucas=vs.some(v=>v.ultimas), opc=vs.filter(v=>v.nome).length;
-  const emEstoque = vs.some(v=>v.em_estoque);
-  const badge = !disp ? `<span class="badge b-out">Esgotado</span>` : !emEstoque ? `<span class="badge b-pre">Sob encomenda</span>` : poucas ? `<span class="badge b-few">Últimas unidades</span>` : "";
+  const vs=varsDe(p.id), opc=vs.filter(v=>v.nome).length;
+  const emEstoque = vs.some(v=>estq(v)>0);
+  const badge = emEstoque ? "" : p.sob_encomenda ? `<span class="badge b-pre">Sob encomenda</span>` : `<span class="badge b-out">Esgotado</span>`;
   return `<div class="card" onclick="abrirProduto('${p.id}')">
     <div class="ph">${p.foto_url?`<img src="${esc(p.foto_url)}" alt="${esc(p.nome)}" loading="lazy" onerror="this.remove()">`:`<img class="ico" src="icon.png?v=2" alt="">`}${badge}</div>
     <div class="info"><div class="nm">${esc(p.nome)}</div>${p.descricao?`<div class="ds">${esc(p.descricao)}</div>`:""}
@@ -248,35 +259,56 @@ function cardHTML(p){
 let sel={id:null, varId:null, qtd:1};
 function abrirProduto(id){
   const p=prods.find(x=>x.id===id); const vs=varsDe(id);
-  if(sel.id!==id){ const primeira=vs.find(v=>v.disponivel)||vs[0]; sel={id, varId:primeira?.id||null, qtd:1}; }
+  if(sel.id!==id){ const primeira=vs.find(v=>estq(v)>0)||vs.find(v=>maxQ(v)>0)||vs[0]; sel={id, varId:primeira?.id||null, qtd:1}; }
   const v=vs.find(x=>x.id===sel.varId), opc=vs.some(x=>x.nome);
-  const ok = !!(v && v.disponivel);
+  const noCarrinho = v ? (cart[v.id]||0) : 0;
+  const lim = v ? Math.max(0, maxQ(v)-noCarrinho) : 0;
+  if(sel.qtd>lim && lim>0) sel.qtd=lim;
+  const tem = v ? Math.max(0, estq(v)-noCarrinho) : 0, enc = v && encomendavel(v);
+  const pronta = Math.min(sel.qtd, tem), aEnc = enc ? sel.qtd-pronta : 0;
+  let nota="";
+  if(v){
+    if(!lim && !enc) nota = estq(v) ? `Você já tem no carrinho todas as ${estq(v)} unidades disponíveis deste ${esc((p.rotulo_opcao||"sabor").toLowerCase())}.` : "";
+    else if(!tem && enc) nota = `<div class="stk enc">Sem estoque agora. Você pode fazer uma encomenda: ela vai para o vendedor aprovar no WhatsApp, junto com o prazo, antes de qualquer pagamento.</div>`;
+    else if(aEnc>0) nota = `<div class="stk enc">Temos ${tem} ${tem>1?"unidades":"unidade"} a pronta entrega. ${aEnc>1?`As outras ${aEnc} vão`:"A outra vai"} como encomenda, para o vendedor aprovar no WhatsApp.</div>`;
+    else if(!enc && sel.qtd>=lim) nota = `<div class="stk">Só temos ${estq(v)} ${estq(v)>1?"unidades":"unidade"} deste ${esc((p.rotulo_opcao||"sabor").toLowerCase())}.</div>`;
+  }
+  const vb = x => { const e=estq(x), en=encomendavel(x), off=!e && !en;
+    return `<button class="vbtn ${x.id===sel.varId?"on":""} ${!e&&en?"enc":""}" ${off?"disabled":""} onclick="sel.varId='${x.id}';sel.qtd=1;abrirProduto('${id}')">${esc(x.nome)}${off?"<small>esgotado</small>":!e?"<small>encomenda</small>":""}</button>`; };
+  const pode = v && lim>0;
+  const rotulo = !v || (!lim && !enc) ? (v&&estq(v)?"Limite no carrinho":"Esgotado") : (pronta===0 ? "Encomendar" : "Adicionar ao carrinho")+" · "+usd(p.preco_venda*sel.qtd);
   $("sheet").innerHTML=`<button class="x" onclick="fecha()">×</button>
     <h3>${esc(p.nome)}</h3><div class="mini">${esc(p.categoria||"")}</div>
     <div class="pimg">${p.foto_url?`<img src="${esc(p.foto_url)}" alt="">`:`<img src="icon.png?v=2" style="width:40%;opacity:.4" alt="">`}</div>
     <div class="price">${usd(p.preco_venda)}</div>
     ${p.descricao?`<div class="desc">${esc(p.descricao)}</div>`:""}
-    ${opc?`<label>${esc(p.rotulo_opcao||"Opção")}</label><div class="vars">${vs.map(x=>`<button class="vbtn ${x.id===sel.varId?"on":""}" ${x.disponivel?"":"disabled"} onclick="sel.varId='${x.id}';abrirProduto('${id}')">${esc(x.nome)}${x.ultimas?" · últimas":""}</button>`).join("")}</div>`:""}
-    ${v && v.disponivel && !v.em_estoque ? `<p class="mini" style="margin-top:10px">Disponibilidade e prazo de entrega confirmados pelo WhatsApp.</p>`:""}
+    ${opc?`<label>${esc(p.rotulo_opcao||"Opção")}</label><div class="vars">${vs.map(vb).join("")}</div>`:""}
+    ${nota}
     <label>Quantidade</label>
-    <div class="qty"><button onclick="sel.qtd=Math.max(1,sel.qtd-1);abrirProduto('${id}')">−</button><span>${sel.qtd}</span><button onclick="sel.qtd=Math.min(20,sel.qtd+1);abrirProduto('${id}')">+</button></div>
-    <button class="primary" ${ok?"":"disabled"} onclick="addCart()">${v&&!v.disponivel?"Esgotado":"Adicionar ao carrinho · "+usd(p.preco_venda*sel.qtd)}</button>`;
+    <div class="qty"><button onclick="sel.qtd=Math.max(1,sel.qtd-1);abrirProduto('${id}')">−</button><span>${sel.qtd}</span><button ${sel.qtd>=lim?"disabled":""} onclick="sel.qtd=Math.min(${lim},sel.qtd+1);abrirProduto('${id}')">+</button></div>
+    <button class="primary" ${pode?"":"disabled"} onclick="addCart()">${rotulo}</button>`;
   $("modal").classList.remove("hide");
 }
 function addCart(){
   if(!sel.varId) return;
-  cart[sel.varId]=(cart[sel.varId]||0)+sel.qtd; salvaCart(); fecha(); toast("Adicionado ao carrinho ✔"); sel={id:null}; atualizaBar();
+  const v=vars.find(x=>x.id===sel.varId), lim=maxQ(v)-(cart[sel.varId]||0); if(lim<=0) return;
+  const tinha=Math.max(0,estq(v)-(cart[sel.varId]||0));
+  cart[sel.varId]=(cart[sel.varId]||0)+Math.min(sel.qtd,lim); salvaCart(); fecha();
+  toast(tinha>=sel.qtd?"Adicionado ao carrinho ✔":tinha>0?"Adicionado — parte vai como encomenda":"Encomenda adicionada ao carrinho"); sel={id:null}; atualizaBar();
 }
 function salvaCart(){ LS.set("np_cart",cart); }
 function linhas(){ return Object.entries(cart).map(([vid,q])=>{ const v=vars.find(x=>x.id===vid); if(!v) return null; const p=prods.find(x=>x.id===v.produto_id); if(!p) return null;
-  return { vid, id:p.id, variante_id:vid, nome:p.nome+(v.nome?` (${v.nome})`:""), opcao:v.nome||null, qtd:q, preco:Number(p.preco_venda), foto:p.foto_url, disponivel:v.disponivel }; }).filter(Boolean); }
+  const pronta=Math.min(q,estq(v)), enc=p.sob_encomenda?q-pronta:0;
+  return { vid, id:p.id, variante_id:vid, nome:p.nome+(v.nome?` (${v.nome})`:""), opcao:v.nome||null, qtd:q, pronta, enc, preco:Number(p.preco_venda), foto:p.foto_url, disponivel:pronta+enc>=q }; }).filter(Boolean); }
+const totPronta = () => linhas().reduce((s,l)=>s+l.pronta*l.preco,0);
+const totEnc = () => linhas().reduce((s,l)=>s+l.enc*l.preco,0);
 const subtotal = () => linhas().reduce((s,l)=>s+l.qtd*l.preco,0);
 function atualizaBar(){
   const n=Object.values(cart).reduce((a,b)=>a+b,0);
   { const cn=$("cN"); if(cn.textContent!=String(n)){ cn.textContent=n; cn.classList.remove("pop"); void cn.offsetWidth; cn.classList.add("pop"); } } $("bar").classList.toggle("hide",!n);
   $("barQ").textContent=`Ver carrinho (${n} ${n>1?"itens":"item"})`; $("barT").textContent=usd(subtotal());
 }
-function mudaQ(vid,d){ cart[vid]=Math.max(0,(cart[vid]||0)+d); if(!cart[vid]) delete cart[vid]; salvaCart(); atualizaBar(); abrirCarrinho(); }
+function mudaQ(vid,d){ const v=vars.find(x=>x.id===vid); if(d>0 && v && (cart[vid]||0)>=maxQ(v)){ toast(`Só temos ${estq(v)} ${estq(v)>1?"unidades":"unidade"} deste sabor`); return; } cart[vid]=Math.max(0,(cart[vid]||0)+d); if(!cart[vid]) delete cart[vid]; salvaCart(); atualizaBar(); abrirCarrinho(); }
 
 /* ---------- carrinho / checkout ---------- */
 function abrirCarrinho(){
@@ -285,11 +317,13 @@ function abrirCarrinho(){
   const indisp = ls.filter(l=>!l.disponivel);
   $("sheet").innerHTML=`<button class="x" onclick="fecha()">×</button><h3>Seu carrinho</h3>
     ${ls.map(l=>`<div class="ln">${l.foto?`<img src="${esc(l.foto)}" alt="">`:`<div class="th"></div>`}
-      <div class="t"><b>${esc(l.nome)}</b><small>${usd(l.preco)} cada${l.disponivel?"":" · <span style='color:#ff8a9b'>esgotado</span>"}</small></div>
+      <div class="t"><b>${esc(l.nome)}</b><small>${usd(l.preco)} cada${l.disponivel?"":" · <span style='color:#ff8a9b'>esgotado</span>"}</small>${l.enc?`<small class="e">${l.pronta?`${l.pronta} a pronta entrega + `:""}${l.enc} sob encomenda</small>`:""}</div>
       <div class="q"><button onclick="mudaQ('${l.vid}',-1)">−</button><b>${l.qtd}</b><button onclick="mudaQ('${l.vid}',1)">+</button></div></div>`).join("")}
+    ${totEnc()?`<div class="tot" style="font-size:14px;font-weight:600"><span>Pronta entrega</span><span>${usd(totPronta())}</span></div><div class="tot" style="font-size:14px;font-weight:600;border:0;padding-top:0"><span>Encomenda (vendedor aprova)</span><span>${usd(totEnc())}</span></div>`:""}
     <div class="tot"><span>Subtotal</span><span>${usd(subtotal())}</span></div>
+    ${totEnc()?`<p class="mini" style="margin-bottom:6px">Itens sob encomenda não são uma compra: o vendedor confirma disponibilidade e prazo pelo WhatsApp antes de cobrar.</p>`:""}
     <p class="mini">${esc(cfg.frete_info||"O valor do frete é confirmado pelo WhatsApp.")}</p>
-    ${indisp.length?`<p class="err">Remova os itens esgotados para continuar.</p>`:""}
+    ${indisp.length?`<p class="err">Alguns itens esgotaram. Diminua a quantidade ou remova para continuar.</p>`:""}
     <button class="primary" ${indisp.length?"disabled":""} onclick="abrirCheckout()">Finalizar pedido</button>`;
   $("modal").classList.remove("hide");
 }
@@ -321,16 +355,18 @@ async function enviar(){
   if(!cfg.whatsapp) return err("O WhatsApp da loja ainda não foi configurado.");
   LS.set("np_cli",{nome:f.nome,e1:f.e1,bairro:f.bairro});
 
-  const ls=linhas(), total=subtotal(), codigo=Math.random().toString(36).slice(2,7).toUpperCase();
-  const msg=[`*Novo pedido #${codigo} — ${cfg.nome_loja||"Alpha Pods"}*`, "",
-    ...ls.map(l=>`${l.qtd}x ${l.nome} — ${usd(l.qtd*l.preco)}`), "",
-    `*Total: ${usd(total)}*`, "",
+  const ls=linhas(), total=totPronta(), tEnc=totEnc(), codigo=Math.random().toString(36).slice(2,7).toUpperCase();
+  const pr=ls.filter(l=>l.pronta), en=ls.filter(l=>l.enc);
+  const msg=[`*${pr.length?"Novo pedido":"Nova encomenda"} #${codigo} — ${cfg.nome_loja||"Alpha Pods"}*`, "",
+    ...(pr.length?[...(en.length?["*Pronta entrega*"]:[]), ...pr.map(l=>`${l.pronta}x ${l.nome} — ${usd(l.pronta*l.preco)}`), "", `*Total: ${usd(total)}*`, ""]:[]),
+    ...(en.length?["*Encomenda — aguardando sua aprovação*", ...en.map(l=>`${l.enc}x ${l.nome} — ${usd(l.enc*l.preco)}`), `Valor da encomenda: ${usd(tEnc)} (a confirmar)`, ""]:[]),
     `👤 ${f.nome}`, `📦 ${f.e1} — ${f.bairro}`,
     ...(f.pag?[`💳 ${f.pag}`]:[]), ...(f.obs?[`📝 ${f.obs}`]:[])].join("\n");
   const url=`https://wa.me/${String(cfg.whatsapp).replace(/\D/g,"")}?text=${encodeURIComponent(msg)}`;
   const w=window.open(url,"_blank");
   sb.from("pedidos").insert({ codigo, tipo:"online", cliente:f.nome, endereco1:f.e1, endereco2:f.bairro, pagamento:f.pag||null, obs:f.obs||null,
-    itens:ls.map(l=>({id:l.id, variante_id:l.variante_id, nome:l.nome, opcao:l.opcao, qtd:l.qtd, preco:l.preco})), total }).then(({error})=>{ if(error) console.warn(error); });
+    itens:[...pr.map(l=>({id:l.id, variante_id:l.variante_id, nome:l.nome, opcao:l.opcao, qtd:l.pronta, preco:l.preco})),
+           ...en.map(l=>({id:l.id, variante_id:l.variante_id, nome:l.nome+" — encomenda", opcao:l.opcao, qtd:l.enc, preco:l.preco, encomenda:true}))], total }).then(({error})=>{ if(error) console.warn(error); });
   if(!w) location.href=url;
   cart={}; salvaCart(); atualizaBar();
   $("sheet").innerHTML=`<button class="x" onclick="fecha()">×</button><h3>Pedido #${codigo} enviado ✔</h3>
