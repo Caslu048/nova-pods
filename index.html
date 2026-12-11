@@ -2,6 +2,9 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://sqailjouaibqtqlxhuqj.supabase.co; connect-src https://sqailjouaibqtqlxhuqj.supabase.co wss://sqailjouaibqtqlxhuqj.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){document.documentElement.style.display="none"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070605">
 <title>Alpha Pods — Loja</title>
@@ -11,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <style>
 :root{
   --bg:#070605; --bg2:#0b0906; --card:#120f0b; --card2:#1a1610; --line:#2e271c; --tx:#f5f0e6; --mut:#a89f8f;
@@ -355,7 +358,7 @@ async function enviar(){
   if(!cfg.whatsapp) return err("O WhatsApp da loja ainda não foi configurado.");
   LS.set("np_cli",{nome:f.nome,e1:f.e1,bairro:f.bairro});
 
-  const ls=linhas(), total=totPronta(), tEnc=totEnc(), codigo=Math.random().toString(36).slice(2,7).toUpperCase();
+  const ls=linhas(), total=totPronta(), tEnc=totEnc(), codigo=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join("");
   const pr=ls.filter(l=>l.pronta), en=ls.filter(l=>l.enc);
   const msg=[`*${pr.length?"Novo pedido":"Nova encomenda"} #${codigo} — ${cfg.nome_loja||"Alpha Pods"}*`, "",
     ...(pr.length?[...(en.length?["*Pronta entrega*"]:[]), ...pr.map(l=>`${l.pronta}x ${l.nome} — ${usd(l.pronta*l.preco)}`), "", `*Total: ${usd(total)}*`, ""]:[]),
