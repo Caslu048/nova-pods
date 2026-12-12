@@ -140,8 +140,9 @@ a{color:var(--acc)}
         <div class="card"><small>A pagar</small><b class="wrn" id="rPag">—</b></div>
         <div class="card"><small>A receber</small><b class="wrn" id="rRec">—</b></div>
         <div class="card full"><small>Saldo previsto (com pendentes)</small><b id="rPrev">—</b></div>
-        <div class="card"><small>Lucro nas vendas</small><b class="pos" id="rLuc">—</b></div>
-        <div class="card"><small>Margem média</small><b id="rMar">—</b></div>
+        <div class="card"><small>Lucro bruto (vendas − custo)</small><b class="pos" id="rLuc">—</b></div>
+        <div class="card"><small>Despesas do mês</small><b class="neg" id="rDesp">—</b></div>
+        <div class="card full"><small>Lucro líquido (bruto − despesas)</small><b id="rLiq">—</b><small id="rLiqSub" style="display:block;margin-top:4px"></small></div>
       </div>
       <h2>Últimos 12 meses</h2>
       <div class="list"><div class="bars" id="bars"></div>
@@ -365,7 +366,13 @@ function renderResumo(){
   $("rPag").textContent=brl(pag); $("rRec").textContent=brl(rec);
   $("rPrev").textContent=brl(prev); $("rPrev").className=prev>=0?"pos":"neg";
   const vend=lanc.filter(x=>x.tipo==="entrada"&&x.status==="pago"&&x.custo!=null), fat=vend.reduce((s,x)=>s+ +x.valor,0), luc=vend.reduce((s,x)=>s+ +x.valor - +x.custo,0);
-  $("rLuc").textContent=brl(luc); $("rMar").textContent=fat?(luc/fat*100).toFixed(1)+"%":"—";
+  // despesas do mês (pagas + a pagar), exceto compra de mercadoria: o custo dela já sai do lucro bruto em cada venda
+  const ehMerc = x => /^mercadoria/i.test(x.categoria||"");
+  const desp = soma(lanc,x=>x.tipo==="saida" && !ehMerc(x)), despPend = soma(lanc,x=>x.tipo==="saida" && x.status==="pendente" && !ehMerc(x));
+  const liq = luc - desp;
+  $("rLuc").textContent=brl(luc); $("rDesp").textContent=brl(desp);
+  $("rLiq").textContent=brl(liq); $("rLiq").className=liq>=0?"pos":"neg";
+  $("rLiqSub").textContent = (fat?`Margem bruta ${(luc/fat*100).toFixed(1)}% · líquida ${(liq/fat*100).toFixed(1)}%`:"Sem vendas com custo neste mês") + (despPend?` · inclui ${brl(despPend)} a pagar`:"");
 
   const m={}; lanc.filter(x=>x.tipo==="saida").forEach(x=>{ const c=x.categoria||"Outros"; m[c]=(m[c]||0)+Number(x.valor); });
   const arr=Object.entries(m).sort((a,b)=>b[1]-a[1]), max=arr[0]?.[1]||1;
