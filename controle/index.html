@@ -141,7 +141,7 @@ a{color:var(--acc)}
         <div class="card"><small>A receber</small><b class="wrn" id="rRec">—</b></div>
         <div class="card full"><small>Saldo previsto (com pendentes)</small><b id="rPrev">—</b></div>
         <div class="card"><small>Lucro bruto (vendas − custo)</small><b class="pos" id="rLuc">—</b></div>
-        <div class="card"><small>Despesas do mês</small><b class="neg" id="rDesp">—</b></div>
+        <div class="card"><small>Despesas do mês (sem estoque/embalagem)</small><b class="neg" id="rDesp">—</b></div>
         <div class="card full"><small>Lucro líquido (bruto − despesas)</small><b id="rLiq">—</b><small id="rLiqSub" style="display:block;margin-top:4px"></small></div>
       </div>
       <h2>Últimos 12 meses</h2>
@@ -366,8 +366,9 @@ function renderResumo(){
   $("rPag").textContent=brl(pag); $("rRec").textContent=brl(rec);
   $("rPrev").textContent=brl(prev); $("rPrev").className=prev>=0?"pos":"neg";
   const vend=lanc.filter(x=>x.tipo==="entrada"&&x.status==="pago"&&x.custo!=null), fat=vend.reduce((s,x)=>s+ +x.valor,0), luc=vend.reduce((s,x)=>s+ +x.valor - +x.custo,0);
-  // despesas do mês (pagas + a pagar), exceto compra de mercadoria: o custo dela já sai do lucro bruto em cada venda
-  const ehMerc = x => /^mercadoria/i.test(x.categoria||"");
+  // despesas do mês (pagas + a pagar), exceto compra de mercadoria e de embalagens:
+  // esses custos já saem do lucro bruto em cada venda (custo do produto + "outros custos" por unidade)
+  const ehMerc = x => /^(mercadoria|embalage)/i.test(x.categoria||"");
   const desp = soma(lanc,x=>x.tipo==="saida" && !ehMerc(x)), despPend = soma(lanc,x=>x.tipo==="saida" && x.status==="pendente" && !ehMerc(x));
   const liq = luc - desp;
   $("rLuc").textContent=brl(luc); $("rDesp").textContent=brl(desp);
